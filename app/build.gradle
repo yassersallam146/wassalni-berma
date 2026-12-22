@@ -1,0 +1,27 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.wassalni.berma'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.wassalni.berma'
+        minSdk 23
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+        multiDexEnabled true
+        buildConfigField 'boolean', 'EMU', 'false'
+    }
+    buildFeatures { buildConfig true }
+    buildTypes {
+        release { minifyEnabled true; shrinkResources true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro' }
+        // نسخة الاختبار الآلي بس، بتتصل بقاعدة بيانات وهمية
+        debug { buildConfigField 'boolean', 'EMU', 'true' }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { abortOnError false; checkReleaseBuilds false }
+}
+dependencies {
+    implementation platform('com.google.firebase:firebase-bom:33.1.2')
+    implementation 'com.google.firebase:firebase-auth'
+    implementation 'com.google.firebase:firebase-firestore'
+}

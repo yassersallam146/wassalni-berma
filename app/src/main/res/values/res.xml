@@ -1,0 +1,8 @@
+<resources>
+  <string name="app">وصّلني برما</string>
+  <style name="App" parent="@android:style/Theme.Material.Light.NoActionBar">
+    <item name="android:windowBackground">#ffc61a</item><item name="android:statusBarColor">#ffc61a</item>
+    <item name="android:navigationBarColor">#000000</item><item name="android:colorAccent">#1d1a16</item>
+    <item name="android:windowLightStatusBar">true</item>
+  </style>
+</resources>

@@ -1,0 +1,37 @@
+name: build
+on: { push: { branches: [main], paths-ignore: ['*.apk', 'README.md'] } }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - run: gradle --no-daemon :app:assembleRelease :app:assembleDebug
+      - run: |
+          mkdir -p out shots
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          $BT/zipalign -p -f 4 app/build/outputs/apk/release/app-release-unsigned.apk out/unsigned.apk
+          cp $BT/lib/apksigner.jar out/
+      - uses: actions/upload-artifact@v4
+        with: { name: unsigned, path: out }
+      - name: rules
+        working-directory: test
+        run: |
+          npm i --no-audit --no-fund
+          npx firebase emulators:exec --only auth,firestore --project wassalni-berma "node rules.mjs" 2>&1 | tee ../shots/rules.txt
+          grep -q "passed" ../shots/rules.txt && ! grep -q "^FAIL" ../shots/rules.txt
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          cd test && (nohup npx firebase emulators:start --only auth,firestore --project wassalni-berma > /tmp/fb.log 2>&1 &) ; sleep 25; node seed.mjs driver
+      - uses: reactivecircus/android-emulator-runner@v2
+        with: { api-level: 34, target: google_apis, arch: x86_64, profile: pixel_5, script: bash test/ring.sh }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: shots, path: shots }

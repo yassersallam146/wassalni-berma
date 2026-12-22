@@ -1,0 +1,108 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    // الإدارة: حساب جوجل صاحب التطبيق بس
+    function isAdmin() { return request.auth != null && request.auth.token.get('email', '') == 'admin@example.com' && request.auth.token.get('email_verified', false) == true; }
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function driverDoc(id) { return get(/databases/$(db)/documents/drivers/$(id)).data; }
+    function activeDriver() { return signedIn() && exists(/databases/$(db)/documents/drivers/$(me())) && driverDoc(me()).active == true; }
+    function req(id) { return get(/databases/$(db)/documents/requests/$(id)).data; }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+
+    match /config/public {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    match /applications/{uid} {
+      allow read: if isAdmin() || (signedIn() && me() == uid);
+      function valid() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['name','phone','age','vehicle','note','photos','wa','status','createdAt'])
+          && d.name is string && d.name.size() >= 2 && d.name.size() <= 50
+          && d.phone is string && d.phone.matches('^01[0125][0-9]{8}$')
+          && d.age is int && d.age >= 18 && d.age <= 85
+          && d.vehicle in ['taxi','tuktuk','private']
+          && d.note is string && d.note.size() <= 200
+          && d.wa is bool
+          && d.photos is list && d.photos.size() <= 3
+          // رقم السائق لازم يكون نفس رقم حساب الدخول بتاعه
+          && request.auth.token.get('email', '') == d.phone + '@wassalni-berma.web.app'
+          && d.status == 'pending' && d.createdAt is number;
+      }
+      allow create: if signedIn() && me() == uid && valid();
+      allow update: if isAdmin() || (signedIn() && me() == uid && resource.data.status == 'rejected' && valid());
+      allow delete: if isAdmin();
+    }
+
+    match /drivers/{uid} {
+      allow read: if isAdmin() || (signedIn() && (me() == uid || resource.data.active == true));
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (signedIn() && me() == uid && resource.data.active == true
+        && changed().hasOnly(['available']) && request.resource.data.available is bool);
+    }
+
+    match /requests/{id} {
+      allow read: if isAdmin() || (signedIn() && (resource.data.customerId == me() || resource.data.driverId == me()
+        || (resource.data.status == 'open' && activeDriver())));
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['customerId','customerName','service','vehicle','from','to','when','note','status','driverId','price','createdAt','items','value','payer'])
+        && request.resource.data.customerId == me()
+        && request.resource.data.status == 'open'
+        && request.resource.data.driverId == null && request.resource.data.price == null
+        && request.resource.data['service'] in ['taxi','tuktuk','private','delivery']
+        && request.resource.data.vehicle in ['taxi','tuktuk','private']
+        && request.resource.data.customerName is string && request.resource.data.customerName.size() <= 50
+        && request.resource.data.note.size() <= 200
+        && request.resource.data.get('items', '').size() <= 500
+        && request.resource.data.createdAt is number;
+      allow update: if isAdmin()
+        // العميل يختار عرض موجود فعلاً وبنفس سعره
+        || (signedIn() && resource.data.customerId == me() && resource.data.status == 'open'
+            && changed().hasOnly(['status','driverId','price']) && request.resource.data.status == 'accepted'
+            && get(/databases/$(db)/documents/requests/$(id)/offers/$(request.resource.data.driverId)).data.price == request.resource.data.price
+            && driverDoc(request.resource.data.driverId).active == true)
+        // العميل يلغي
+        || (signedIn() && resource.data.customerId == me() && resource.data.status in ['open','accepted']
+            && changed().hasOnly(['status']) && request.resource.data.status == 'cancelled')
+        // السائق يحدّث الحالة
+        || (signedIn() && resource.data.driverId == me() && changed().hasOnly(['status'])
+            && ((resource.data.status == 'accepted' && request.resource.data.status == 'onway')
+             || (resource.data.status == 'onway' && request.resource.data.status == 'done')))
+        // السائق يعتذر
+        || (signedIn() && resource.data.driverId == me() && resource.data.status == 'accepted'
+            && changed().hasOnly(['status','driverId','price']) && request.resource.data.status == 'open'
+            && request.resource.data.driverId == null && request.resource.data.price == null);
+      allow delete: if isAdmin();
+
+      // رقم العميل: يشوفه العميل والإدارة والسائق اللي اتختار بس
+      match /private/contact {
+        allow read: if isAdmin() || (signedIn() && (req(id).customerId == me() || req(id).driverId == me()));
+        allow create: if signedIn()
+          && getAfter(/databases/$(db)/documents/requests/$(id)).data.customerId == me()
+          && request.resource.data.keys().hasOnly(['phone'])
+          && request.resource.data.phone.matches('^01[0125][0-9]{8}$');
+        allow delete: if isAdmin();
+      }
+
+      match /offers/{uid} {
+        allow read: if isAdmin() || (signedIn() && (me() == uid || req(id).customerId == me()));
+        // بيانات العرض لازم تطابق بيانات السائق اللي الإدارة وافقت عليها
+        allow create, update: if signedIn() && me() == uid && activeDriver() && req(id).status == 'open'
+          && request.resource.data.keys().hasOnly(['driverId','name','phone','age','vehicle','thumb','wa','price','note','createdAt'])
+          && request.resource.data.driverId == uid
+          && request.resource.data.name == driverDoc(uid).name
+          && request.resource.data.phone == driverDoc(uid).phone
+          && request.resource.data.age == driverDoc(uid).age
+          && request.resource.data.vehicle == driverDoc(uid).vehicle
+          && request.resource.data.vehicle == req(id).vehicle
+          && request.resource.data.thumb == driverDoc(uid).thumb
+          && request.resource.data.wa == driverDoc(uid).wa
+          && request.resource.data.price is int && request.resource.data.price > 0 && request.resource.data.price <= 10000
+          && request.resource.data.note.size() <= 120;
+        allow delete: if isAdmin() || (signedIn() && me() == uid);
+      }
+    }
+  }
+}
