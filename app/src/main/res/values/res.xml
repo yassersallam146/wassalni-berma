@@ -1,4 +1,5 @@
 <resources>
+  <color name="taxi">#ffc61a</color>
   <string name="app">وصّلني برما</string>
   <style name="App" parent="@android:style/Theme.Material.Light.NoActionBar">
     <item name="android:windowBackground">#ffc61a</item><item name="android:statusBarColor">#ffc61a</item>
