@@ -19,7 +19,8 @@ jobs:
           BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
           $BT/zipalign -p -f 4 app/build/outputs/apk/release/app-release-unsigned.apk out/unsigned.apk
           cp $BT/lib/apksigner.jar out/
-          $BT/apksigner sign --ks ~/.android/debug.keystore --ks-pass pass:android --out app/build/outputs/apk/release/test-signed.apk out/unsigned.apk
+          keytool -genkeypair -keystore /tmp/t.jks -storepass android -alias t -keyalg RSA -validity 30 -dname CN=test
+          $BT/apksigner sign --ks /tmp/t.jks --ks-pass pass:android --out app/build/outputs/apk/release/test-signed.apk out/unsigned.apk
       - name: rules
         working-directory: test
         run: |
