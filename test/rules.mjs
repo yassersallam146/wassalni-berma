@@ -75,7 +75,8 @@ await t("login lookup before signing in", ok(getDoc(doc(cust, "logins/0100000000
 await t("new account works as the driver", ok(updateDoc(doc(na, "drivers/n1"), { available: true })));
 await t("old account lost access", no(updateDoc(doc(drv, "drivers/d1"), { available: true })));
 await t("pharmacy delivery", ok(send(cust, "r8", { ...R, service: "delivery", items: "x", value: 0, payer: "driver", shop: "صيدلية" })));
-b = writeBatch(admin); b.set(doc(admin, "requests/r9"), { ...R, status: "onway", driverId: "n1", price: 10 }); await b.commit();
+await env.withSecurityRulesDisabled(c => setDoc(doc(c.firestore(), "requests/r9"), { ...R, status: "onway", driverId: "n1", price: 10 }));
+await t("stranger can't confirm arrival", no(updateDoc(doc(other, "requests/r9"), { status: "done" })));
 await t("customer confirms arrival", ok(updateDoc(doc(cust, "requests/r9"), { status: "done" })));
 await t("customer lists own", ok(getDocs(query(collection(cust, "requests"), where("customerId", "==", "c1")))));
 await t("only admin edits config", no(setDoc(doc(cust, "config/public"), { adminPhone: "1" })));
