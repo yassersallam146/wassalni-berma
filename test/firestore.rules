@@ -23,7 +23,7 @@ service cloud.firestore {
           && d.name is string && d.name.size() >= 2 && d.name.size() <= 50
           && d.phone is string && d.phone.matches('^01[0125][0-9]{8}$')
           && d.age is int && d.age >= 18 && d.age <= 85
-          && d.vehicle in ['taxi','tuktuk','private']
+          && d.vehicle in ['taxi','tuktuk','private','suzuki']
           && d.note is string && d.note.size() <= 200
           && d.wa is bool
           && d.photos is list && d.photos.size() <= 3
@@ -51,8 +51,8 @@ service cloud.firestore {
         && request.resource.data.customerId == me()
         && request.resource.data.status == 'open'
         && request.resource.data.driverId == null && request.resource.data.price == null
-        && request.resource.data['service'] in ['taxi','tuktuk','private','delivery']
-        && request.resource.data.vehicle in ['taxi','tuktuk','private']
+        && request.resource.data['service'] in ['taxi','tuktuk','private','suzuki','delivery']
+        && request.resource.data.vehicle in ['taxi','tuktuk','private','suzuki']
         && request.resource.data.customerName is string && request.resource.data.customerName.size() <= 50
         && request.resource.data.note.size() <= 200
         && request.resource.data.get('items', '').size() <= 500

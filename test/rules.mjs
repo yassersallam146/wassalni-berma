@@ -27,6 +27,9 @@ const R = { customerId: "c1", customerName: "أحمد", service: "tuktuk", vehic
 const send = (fs, id, r) => { const w = writeBatch(fs); w.set(doc(fs, "requests/" + id), r); w.set(doc(fs, `requests/${id}/private/contact`), { phone: "01012345678" }); return w.commit(); };
 await t("customer sends request", ok(send(cust, "r1", R)));
 await t("customer sends private car request", ok(send(cust, "r2", { ...R, service: "private", vehicle: "private" })));
+await t("customer sends 7-seat van request", ok(send(cust, "r5", { ...R, service: "suzuki", vehicle: "suzuki" })));
+await t("7-seat van driver applies", ok(setDoc(doc(drv2, "applications/d2"), { ...app, phone: "01000000002", vehicle: "suzuki" })));
+await t("unknown vehicle refused", no(send(cust, "r6", { ...R, vehicle: "plane" })));
 await t("request as someone else refused", no(send(other, "r3", R)));
 await t("driver sees open requests", ok(getDocs(query(collection(drv, "requests"), where("status", "==", "open"), where("vehicle", "==", "tuktuk")))));
 await t("stranger can't see open requests", no(getDocs(query(collection(other, "requests"), where("status", "==", "open")))));
