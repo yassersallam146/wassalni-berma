@@ -29,6 +29,7 @@ await t("customer sends request", ok(send(cust, "r1", R)));
 await t("customer sends private car request", ok(send(cust, "r2", { ...R, service: "private", vehicle: "private" })));
 await t("customer sends 7-seat van request", ok(send(cust, "r5", { ...R, service: "suzuki", vehicle: "suzuki" })));
 await t("7-seat van driver applies", ok(setDoc(doc(drv2, "applications/d2"), { ...app, phone: "01000000002", vehicle: "suzuki" })));
+await t("customer sends pickup request", ok(send(cust, "r7", { ...R, service: "pickup", vehicle: "pickup" })));
 await t("unknown vehicle refused", no(send(cust, "r6", { ...R, vehicle: "plane" })));
 await t("request as someone else refused", no(send(other, "r3", R)));
 await t("driver sees open requests", ok(getDocs(query(collection(drv, "requests"), where("status", "==", "open"), where("vehicle", "==", "tuktuk")))));
