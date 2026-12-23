@@ -1,5 +1,5 @@
 name: build
-on: { push: { branches: [main], paths-ignore: ['*.apk', 'README.md'] } }
+on: { push: { branches: [tanta], paths-ignore: ['*.apk', 'README.md'] } }
 permissions: { contents: write }
 jobs:
   build:
@@ -25,18 +25,18 @@ jobs:
         working-directory: test
         run: |
           npm i --no-audit --no-fund
-          npx firebase emulators:exec --only auth,firestore --project wassalni-berma "node rules.mjs" 2>&1 | tee ../shots/rules.txt
+          npx firebase emulators:exec --only auth,firestore --project wassalni-tanta "node rules.mjs" 2>&1 | tee ../shots/rules.txt
           grep -q "passed" ../shots/rules.txt && ! grep -q "^FAIL" ../shots/rules.txt
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-          cd test && (nohup npx firebase emulators:start --only auth,firestore --project wassalni-berma > /tmp/fb.log 2>&1 &) ; sleep 25; node seed.mjs driver
+          cd test && (nohup npx firebase emulators:start --only auth,firestore --project wassalni-tanta > /tmp/fb.log 2>&1 &) ; sleep 25; node seed.mjs driver
       - uses: reactivecircus/android-emulator-runner@v2
         with: { api-level: 34, target: google_apis, arch: x86_64, profile: pixel_5, script: bash test/ring.sh }
       - if: always()
         name: save results to the ci branch
         run: |
           mkdir /tmp/ci && cp -r out shots /tmp/ci/ && cd /tmp/ci
-          git init -q -b ci && git add -A
+          git init -q -b ci-tanta && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "build ${GITHUB_SHA}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" ci
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" ci-tanta

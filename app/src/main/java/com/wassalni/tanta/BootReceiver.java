@@ -1,4 +1,4 @@
-package com.wassalni.berma;
+package com.wassalni.tanta;
 
 import android.content.BroadcastReceiver;
 import android.content.Context;

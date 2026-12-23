@@ -1,4 +1,4 @@
-package com.wassalni.berma;
+package com.wassalni.tanta;
 
 import android.Manifest;
 import android.app.Activity;
@@ -31,7 +31,7 @@ import android.widget.TextView;
 import com.google.firebase.auth.FirebaseAuth;
 
 public class MainActivity extends Activity {
-    static final String HOST = "wassalni-berma.web.app", HOME = "https://" + HOST + "/";
+    static final String HOST = "wassalni-tanta.web.app", HOME = "https://" + HOST + "/";
     private WebView web;
     private LinearLayout splash;
     private TextView msg;
@@ -46,9 +46,9 @@ public class MainActivity extends Activity {
         Fb.init(this); RingService.channels(this);
         FrameLayout root = new FrameLayout(this);
         web = new WebView(this); root.addView(web, -1, -1);
-        splash = new LinearLayout(this); splash.setOrientation(LinearLayout.VERTICAL); splash.setGravity(Gravity.CENTER); splash.setBackgroundColor(0xffffc61a);
-        TextView t = new TextView(this); t.setText("وصّلني برما"); t.setTextSize(42); t.setTextColor(0xff1d1a16); t.setGravity(Gravity.CENTER); t.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        msg = new TextView(this); msg.setTextSize(18); msg.setTextColor(0xff1d1a16); msg.setGravity(Gravity.CENTER); msg.setPadding(40, 30, 40, 30);
+        splash = new LinearLayout(this); splash.setOrientation(LinearLayout.VERTICAL); splash.setGravity(Gravity.CENTER); splash.setBackgroundColor(0xff16181a);
+        TextView t = new TextView(this); t.setText("وصّلني طنطا"); t.setTextSize(42); t.setTextColor(0xffffffff); t.setGravity(Gravity.CENTER); t.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        msg = new TextView(this); msg.setTextSize(18); msg.setTextColor(0xffffffff); msg.setGravity(Gravity.CENTER); msg.setPadding(40, 30, 40, 30);
         again = new Button(this); again.setText("جرّب تاني"); again.setVisibility(View.GONE); again.setOnClickListener(v -> load());
         splash.addView(t); splash.addView(msg); splash.addView(again, -2, -2);
         root.addView(splash, -1, -1);
@@ -151,6 +151,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void driver(String phone, String pass) { runOnUiThread(() -> login(phone, pass)); }
         @JavascriptInterface public void logout() { runOnUiThread(() -> { setOnline(false, ""); FirebaseAuth.getInstance().signOut(); }); }
         @JavascriptInterface public void online(boolean on, String vehicle, String uid) { runOnUiThread(() -> setOnline(on, vehicle)); }
+        @JavascriptInterface public void place(double lat, double lng) { Fb.prefs(MainActivity.this).edit().putFloat("lat", (float) lat).putFloat("lng", (float) lng).putLong("placeAt", System.currentTimeMillis()).apply(); }
         @JavascriptInterface public void keep(boolean on) {
             runOnUiThread(() -> {
                 SharedPreferences p = Fb.prefs(MainActivity.this);

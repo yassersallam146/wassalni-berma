@@ -1,9 +1,9 @@
 plugins { id 'com.android.application' }
 android {
-    namespace 'com.wassalni.berma'
+    namespace 'com.wassalni.tanta'
     compileSdk 34
     defaultConfig {
-        applicationId 'com.wassalni.berma'
+        applicationId 'com.wassalni.tanta'
         minSdk 23
         targetSdk 34
         versionCode 1

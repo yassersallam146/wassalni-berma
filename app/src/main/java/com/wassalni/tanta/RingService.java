@@ -1,4 +1,4 @@
-package com.wassalni.berma;
+package com.wassalni.tanta;
 
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -36,6 +36,7 @@ import java.util.Set;
 public class RingService extends Service {
     static final String CH_ON = "online", CH_RING = "ring2", CH_MSG = "msg";
     static final int ID_ON = 1, ID_RING = 2, ID_MSG = 3;
+    static final double MAX_KM = 5; // أبعد من كده يظهر في القايمة من غير رن
     static final String STOP_RING = "stopRing", TEST = "test";
     static RingActivity screen;
 
@@ -79,7 +80,7 @@ public class RingService extends Service {
     }
     static void message(Context c, String text, String hash) {
         try {
-            c.getSystemService(NotificationManager.class).notify(ID_MSG, builder(c, CH_MSG).setContentTitle("وصّلني برما").setContentText(text)
+            c.getSystemService(NotificationManager.class).notify(ID_MSG, builder(c, CH_MSG).setContentTitle("وصّلني طنطا").setContentText(text)
                 .setDefaults(Notification.DEFAULT_ALL).setPriority(Notification.PRIORITY_HIGH).setAutoCancel(true).setContentIntent(open(c, hash, 3)).build());
         } catch (Exception e) { Log.w("WB", "message", e); }
     }
@@ -99,7 +100,7 @@ public class RingService extends Service {
 
     private void foreground() {
         boolean on = online();
-        Notification n = builder(this, CH_ON).setContentTitle(on ? "إنت متاح" : "وصّلني برما")
+        Notification n = builder(this, CH_ON).setContentTitle(on ? "إنت متاح" : "وصّلني طنطا")
             .setContentText(on ? "مستنيين طلبات، والموبايل هيرن أول ما ييجي طلب" : "بنتابع طلبك")
             .setOngoing(true).setContentIntent(open(this, on ? "driver" : "trips", 1)).build();
         try {
@@ -142,7 +143,7 @@ public class RingService extends Service {
                 Fb.prefs(this).edit().putBoolean("online", false).apply(); stopRing(true); refresh();
             }
         }));
-        regs.add(db.collection("requests").whereEqualTo("status", "open").whereEqualTo("vehicle", vehicle).addSnapshotListener((s, e) -> {
+        regs.add(db.collection("requests").whereEqualTo("status", "open").whereGreaterThan("until", System.currentTimeMillis()).addSnapshotListener((s, e) -> {
             if (e != null) { failed(e); return; }
             if (s == null || s.getMetadata().isFromCache()) return;
             Set<String> now = new HashSet<>();
@@ -151,26 +152,36 @@ public class RingService extends Service {
                 if (!seen.add(r.getId()) || uid.equals(r.getString("customerId"))) continue;
                 Number t = (Number) r.get("createdAt");
                 if (firstOpen && (t == null || System.currentTimeMillis() - t.longValue() > 600000)) continue;
-                boolean del = "delivery".equals(r.getString("service"));
-                ring(r.getId(), del ? "طلب توصيل جديد" : "مشوار جديد", place(r, "from") + "\n⬇\n" + place(r, "to") + ("now".equals(r.get("when")) ? "" : "\n(حجز بميعاد)"), 35000);
+                double far = far(r);
+                if (far > MAX_KM) { Log.i("WB", "FAR"); continue; }
+                ring(r.getId(), far < 0 ? "مشوار جديد" : String.format(java.util.Locale.US, "مشوار على بعد %.1f كم", Math.max(.1, far)), place(r, "from") + "\n⬇\n" + place(r, "to") + ("now".equals(r.get("when")) ? "" : "\n(حجز بميعاد)"), 35000);
             }
             firstOpen = false;
             if (ringing != null && !"test".equals(ringing) && !now.contains(ringing)) stopRing(true);
         }));
-        regs.add(db.collection("requests").whereEqualTo("driverId", uid).addSnapshotListener((s, e) -> {
+        regs.add(db.collection("requests").whereEqualTo("driverId", uid).whereGreaterThan("until", System.currentTimeMillis() - 172800000L).addSnapshotListener((s, e) -> {
             if (e != null) { failed(e); return; }
             if (s == null || s.getMetadata().isFromCache()) return;
             for (DocumentSnapshot r : s.getDocuments()) {
                 String st = r.getString("status"), old = jobs.put(r.getId(), st == null ? "" : st);
                 if (firstJobs) continue;
-                if ("accepted".equals(st) && !"accepted".equals(old)) ring(r.getId() + "!", "العميل اختار عرضك", r.getString("customerName") + "\n" + place(r, "from"), 20000);
-                if ("cancelled".equals(st) && old != null && !"cancelled".equals(old)) { stopRing(true); message(this, "العميل لغى المشوار", "driver"); }
+                if ("accepted".equals(st) && !"accepted".equals(old)) ring(r.getId() + "!", "راكب اختارك", r.getString("customerName") + "\n" + place(r, "from"), 20000);
+                if ("cancelled".equals(st) && old != null && !"cancelled".equals(old)) { stopRing(true); message(this, "الراكب لغى المشوار", "driver"); }
             }
             firstJobs = false;
             if (ringing != null && ringing.endsWith("!")) return;
         }));
     }
 
+    /** المسافة لمكان الراكب بالكيلو، أو -1 لو مكان السائق قديم أو الراكب كتب العنوان من غير خريطة. */
+    private double far(DocumentSnapshot r) {
+        android.content.SharedPreferences p = Fb.prefs(this);
+        Object a = r.get("from.lat"), b = r.get("from.lng");
+        if (!(a instanceof Number) || !(b instanceof Number) || System.currentTimeMillis() - p.getLong("placeAt", 0) > 3600000) return -1;
+        float[] d = new float[1];
+        android.location.Location.distanceBetween(p.getFloat("lat", 0), p.getFloat("lng", 0), ((Number) a).doubleValue(), ((Number) b).doubleValue(), d);
+        return d[0] / 1000;
+    }
     private static String place(DocumentSnapshot r, String k) { Object t = r.get(k + ".text"); return t == null ? "" : String.valueOf(t); }
 
     private void ring(String id, String title, String text, int ms) {

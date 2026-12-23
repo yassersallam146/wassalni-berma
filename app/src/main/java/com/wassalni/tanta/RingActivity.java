@@ -1,4 +1,4 @@
-package com.wassalni.berma;
+package com.wassalni.tanta;
 
 import android.app.Activity;
 import android.app.KeyguardManager;
@@ -25,12 +25,12 @@ public class RingActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         int p = dp(24);
         LinearLayout v = new LinearLayout(this);
-        v.setOrientation(LinearLayout.VERTICAL); v.setPadding(p, p * 2, p, p); v.setLayoutDirection(View.LAYOUT_DIRECTION_RTL); v.setBackgroundColor(0xffffc61a);
+        v.setOrientation(LinearLayout.VERTICAL); v.setPadding(p, p * 2, p, p); v.setLayoutDirection(View.LAYOUT_DIRECTION_RTL); v.setBackgroundColor(0xff2fce7b);
         LinearLayout mid = new LinearLayout(this); mid.setOrientation(LinearLayout.VERTICAL); mid.setGravity(Gravity.CENTER);
         title = label(34, true); text = label(24, false);
         mid.addView(title); mid.addView(text);
         v.addView(mid, new LinearLayout.LayoutParams(-1, 0, 1));
-        v.addView(button("شوف الطلب وابعت سعرك", 0xff0b7a4b, x -> {
+        v.addView(button("شوف الطلب", 0xff0b7a4b, x -> {
             RingService.send(this, RingService.STOP_RING);
             if (Build.VERSION.SDK_INT >= 26) getSystemService(KeyguardManager.class).requestDismissKeyguard(this, null);
             startActivity(new Intent(this, MainActivity.class).putExtra("hash", "driver").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP));

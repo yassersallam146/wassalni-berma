@@ -1,11 +1,11 @@
 #!/bin/bash
 # طلب ييجي والشاشة مقفولة والتطبيق في الخلفية: لازم يرن ويظهر
-P=com.wassalni.berma; mkdir -p shots
+P=com.wassalni.tanta; mkdir -p shots
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS
 adb logcat -c
 adb shell am start -n $P/.MainActivity; sleep 25; adb exec-out screencap -p > shots/1-app.png
-adb shell am start -n $P/.MainActivity --es phone 01000000001 --es pass 123456 --es vehicle tuktuk; sleep 15
+adb shell am start -n $P/.MainActivity --es phone 01000000001 --es pass 123456 --es vehicle taxi; sleep 15
 adb shell input keyevent KEYCODE_HOME; sleep 2; adb exec-out screencap -p > shots/2-home.png
 adb shell input keyevent KEYCODE_SLEEP; sleep 20
 (cd test && node seed.mjs request); sleep 6
