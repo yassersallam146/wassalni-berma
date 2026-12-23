@@ -23,15 +23,16 @@ service cloud.firestore {
           && d.name is string && d.name.size() >= 2 && d.name.size() <= 50
           && d.phone is string && d.phone.matches('^01[0125][0-9]{8}$')
           && d.age is int && d.age >= 18 && d.age <= 85
-          && d.vehicle in ['taxi','tuktuk','private','suzuki','pickup']
+          // «تاكسي برما» الإدارة بس هي اللي بتحدده
+          && d.vehicle in ['tuktuk','private','suzuki','pickup']
           && d.note is string && d.note.size() <= 200
           && d.wa is bool
           && d.photos is list && d.photos.size() <= 3
           // رقم السائق لازم يكون نفس رقم حساب الدخول بتاعه
-          && request.auth.token.get('email', '') == d.phone + '@wassalni-berma.web.app'
+          && request.auth.token.get('email', '').matches(d.phone + '([.][a-z0-9]{6})?@wassalni-berma[.]web[.]app')
           && d.status == 'pending' && d.createdAt is number;
       }
-      allow create: if signedIn() && me() == uid && valid();
+      allow create: if isAdmin() || (signedIn() && me() == uid && valid());
       allow update: if isAdmin() || (signedIn() && me() == uid && resource.data.status == 'rejected' && valid());
       allow delete: if isAdmin();
     }
@@ -40,14 +41,61 @@ service cloud.firestore {
       allow read: if isAdmin() || (signedIn() && (me() == uid || resource.data.active == true));
       allow create, delete: if isAdmin();
       allow update: if isAdmin() || (signedIn() && me() == uid && resource.data.active == true
-        && changed().hasOnly(['available']) && request.resource.data.available is bool);
+        && changed().hasOnly(['available']) && request.resource.data.available is bool)
+        // تقييم من عميل خلّص مشوار مع السائق: نجوم التقييم الجديد بس هي اللي تتضاف
+        || (signedIn() && me() != uid && resource.data.active == true
+          && changed().hasOnly(['ratingSum','ratingCount','lastRating'])
+          && request.resource.data.lastRating is string
+          && !exists(/databases/$(db)/documents/drivers/$(uid)/ratings/$(request.resource.data.lastRating))
+          && getAfter(/databases/$(db)/documents/drivers/$(uid)/ratings/$(request.resource.data.lastRating)).data.customerId == me()
+          && request.resource.data.ratingCount == resource.data.get('ratingCount', 0) + 1
+          && request.resource.data.ratingSum == resource.data.get('ratingSum', 0) + getAfter(/databases/$(db)/documents/drivers/$(uid)/ratings/$(request.resource.data.lastRating)).data.stars);
+
+      // رقم التقييم هو نفس رقم الطلب، يعني تقييم واحد لكل مشوار
+      match /ratings/{rid} {
+        allow read: if isAdmin() || (signedIn() && resource.data.customerId == me());
+        allow create: if signedIn() && me() != uid
+          && request.resource.data.keys().hasOnly(['stars','comment','customerId','customerName','createdAt'])
+          && request.resource.data.customerId == me()
+          && request.resource.data.stars is int && request.resource.data.stars >= 1 && request.resource.data.stars <= 5
+          && request.resource.data.comment is string && request.resource.data.comment.size() <= 200
+          && request.resource.data.customerName is string && request.resource.data.customerName.size() <= 50
+          && req(rid).customerId == me() && req(rid).driverId == uid && req(rid).status == 'done'
+          && getAfter(/databases/$(db)/documents/drivers/$(uid)).data.lastRating == rid;
+        allow create, delete: if isAdmin();
+      }
+    }
+
+    // أصحاب الحسابات: عشان الإدارة تلاقي الحساب القديم لما حد ينسى كلمة السر
+    match /accounts/{uid} {
+      allow read, delete: if isAdmin();
+      allow create, update: if signedIn() && me() == uid
+        && request.resource.data.keys().hasOnly(['phone','createdAt'])
+        && request.auth.token.get('email', '').matches(request.resource.data.phone + '([.][a-z0-9]{6})?@wassalni-berma[.]web[.]app');
+    }
+
+    // الحساب الشغال لكل رقم بعد ما الإدارة توافق على كلمة سر جديدة
+    match /logins/{phone} {
+      allow get: if signedIn();
+      allow list, write: if isAdmin();
+    }
+
+    match /resets/{uid} {
+      allow read: if isAdmin() || (signedIn() && me() == uid);
+      allow create: if signedIn() && me() == uid
+        && request.resource.data.keys().hasOnly(['phone','alias','status','createdAt'])
+        && request.resource.data.phone.matches('^01[0125][0-9]{8}$')
+        && request.resource.data.alias.matches(request.resource.data.phone + '[.][a-z0-9]{6}')
+        && request.auth.token.get('email', '') == request.resource.data.alias + '@wassalni-berma.web.app'
+        && request.resource.data.status == 'pending';
+      allow update, delete: if isAdmin();
     }
 
     match /requests/{id} {
       allow read: if isAdmin() || (signedIn() && (resource.data.customerId == me() || resource.data.driverId == me()
         || (resource.data.status == 'open' && activeDriver())));
       allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['customerId','customerName','service','vehicle','from','to','when','note','status','driverId','price','createdAt','items','value','payer'])
+        && request.resource.data.keys().hasOnly(['customerId','customerName','service','vehicle','from','to','when','note','status','driverId','price','createdAt','items','value','payer','shop'])
         && request.resource.data.customerId == me()
         && request.resource.data.status == 'open'
         && request.resource.data.driverId == null && request.resource.data.price == null
@@ -56,6 +104,7 @@ service cloud.firestore {
         && request.resource.data.customerName is string && request.resource.data.customerName.size() <= 50
         && request.resource.data.note.size() <= 200
         && request.resource.data.get('items', '').size() <= 500
+        && request.resource.data.get('shop', '').size() <= 20
         && request.resource.data.createdAt is number;
       allow update: if isAdmin()
         // العميل يختار عرض موجود فعلاً وبنفس سعره
@@ -66,6 +115,12 @@ service cloud.firestore {
         // العميل يلغي
         || (signedIn() && resource.data.customerId == me() && resource.data.status in ['open','accepted']
             && changed().hasOnly(['status']) && request.resource.data.status == 'cancelled')
+        // العميل يأكد إنه وصل
+        || (signedIn() && resource.data.customerId == me() && resource.data.status in ['accepted','onway']
+            && changed().hasOnly(['status']) && request.resource.data.status == 'done')
+        // العميل يعلّم إنه قيّم
+        || (signedIn() && resource.data.customerId == me() && resource.data.status == 'done' && !('rated' in resource.data)
+            && changed().hasOnly(['rated']) && request.resource.data.rated is int)
         // السائق يحدّث الحالة
         || (signedIn() && resource.data.driverId == me() && changed().hasOnly(['status'])
             && ((resource.data.status == 'accepted' && request.resource.data.status == 'onway')
