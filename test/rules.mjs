@@ -78,6 +78,17 @@ await t("pharmacy delivery", ok(send(cust, "r8", { ...R, service: "delivery", it
 await env.withSecurityRulesDisabled(c => setDoc(doc(c.firestore(), "requests/r9"), { ...R, status: "onway", driverId: "n1", price: 10 }));
 await t("stranger can't confirm arrival", no(updateDoc(doc(other, "requests/r9"), { status: "done" })));
 await t("customer confirms arrival", ok(updateDoc(doc(cust, "requests/r9"), { status: "done" })));
+const drv5 = as("d5", mail("01000000005")), T = { ...D, name: "تاكسي", phone: "01000000005", vehicle: "taxi", available: true }, OT = { ...O, driverId: "d5", name: "تاكسي", phone: "01000000005", vehicle: "taxi" };
+await setDoc(doc(admin, "drivers/d5"), T); await setDoc(doc(admin, "drivers/n1"), { ...D, available: true });
+await env.withSecurityRulesDisabled(async c => { const f = c.firestore(); await setDoc(doc(f, "requests/t1"), R); await setDoc(doc(f, "requests/t2"), { ...R, service: "taxi", vehicle: "taxi" }); await setDoc(doc(f, "requests/t3"), { ...R, service: "private", vehicle: "private" }); });
+await t("taxi sees taxi and tuktuk requests", ok(getDocs(query(collection(drv5, "requests"), where("status", "==", "open"), where("vehicle", "in", ["taxi", "tuktuk"])))));
+await t("taxi offers on a tuktuk request", ok(setDoc(doc(drv5, "requests/t1/offers/d5"), OT)));
+await t("taxi hiding as tuktuk refused", no(setDoc(doc(drv5, "requests/t1/offers/d5"), { ...OT, vehicle: "tuktuk" })));
+await t("taxi offers on a taxi request", ok(setDoc(doc(drv5, "requests/t2/offers/d5"), OT)));
+await t("taxi on a private car request refused", no(setDoc(doc(drv5, "requests/t3/offers/d5"), OT)));
+await t("tuktuk on a taxi request refused", no(setDoc(doc(na, "requests/t2/offers/n1"), { ...O, driverId: "n1" })));
+await t("customer accepts the taxi", ok(updateDoc(doc(cust, "requests/t1"), { status: "accepted", driverId: "d5", price: 30 })));
+await t("busy taxi still offers on another request", ok((async () => { await env.withSecurityRulesDisabled(c => setDoc(doc(c.firestore(), "requests/t4"), R)); await setDoc(doc(drv5, "requests/t4/offers/d5"), OT); })()));
 await t("customer lists own", ok(getDocs(query(collection(cust, "requests"), where("customerId", "==", "c1")))));
 await t("only admin edits config", no(setDoc(doc(cust, "config/public"), { adminPhone: "1" })));
 console.log(n, "passed"); await env.clearFirestore(); await env.cleanup(); process.exit();

@@ -142,7 +142,7 @@ public class RingService extends Service {
                 Fb.prefs(this).edit().putBoolean("online", false).apply(); stopRing(true); refresh();
             }
         }));
-        regs.add(db.collection("requests").whereEqualTo("status", "open").whereEqualTo("vehicle", vehicle).addSnapshotListener((s, e) -> {
+        regs.add(db.collection("requests").whereEqualTo("status", "open").whereIn("vehicle", "taxi".equals(vehicle) ? java.util.Arrays.asList("taxi", "tuktuk") : java.util.Collections.singletonList(vehicle)).addSnapshotListener((s, e) -> {
             if (e != null) { failed(e); return; }
             if (s == null || s.getMetadata().isFromCache()) return;
             Set<String> now = new HashSet<>();

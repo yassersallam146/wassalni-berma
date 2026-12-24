@@ -151,7 +151,8 @@ service cloud.firestore {
           && request.resource.data.phone == driverDoc(uid).phone
           && request.resource.data.age == driverDoc(uid).age
           && request.resource.data.vehicle == driverDoc(uid).vehicle
-          && request.resource.data.vehicle == req(id).vehicle
+          // تاكسي برما يقدر يرد على طلبات التوكتوك كمان
+          && (request.resource.data.vehicle == req(id).vehicle || (driverDoc(uid).vehicle == 'taxi' && req(id).vehicle == 'tuktuk'))
           && request.resource.data.thumb == driverDoc(uid).thumb
           && request.resource.data.wa == driverDoc(uid).wa
           && request.resource.data.price is int && request.resource.data.price > 0 && request.resource.data.price <= 10000
