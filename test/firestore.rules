@@ -89,7 +89,8 @@ service cloud.firestore {
     match /accounts/{uid} {
       allow read, delete: if isAdmin();
       allow create, update: if signedIn() && me() == uid
-        && request.resource.data.keys().hasOnly(['phone','createdAt'])
+        && request.resource.data.keys().hasOnly(['phone','name','createdAt'])
+        && request.resource.data.get('name', '') is string && request.resource.data.get('name', '').size() <= 50
         && request.auth.token.get('email', '').matches(request.resource.data.phone + '([.][a-z0-9]{6})?@wassalni-tanta[.]web[.]app');
     }
 

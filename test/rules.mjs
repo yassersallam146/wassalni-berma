@@ -83,6 +83,11 @@ b = writeBatch(admin); b.set(doc(admin, "drivers/n1"), D); b.set(doc(admin, "dri
 await t("admin approves reset", ok(b.commit()));
 await t("new account works as the driver", ok(updateDoc(doc(na, "drivers/n1"), { available: true })));
 await t("old account lost access", no(updateDoc(doc(drv, "drivers/d1"), { available: true })));
+const u6 = as("u6", mail(P(6)));
+await t("account record with a name", ok(setDoc(doc(u6, "accounts/u6"), { phone: P(6), name: "منى", createdAt: 1 })));
+await t("admin lists accounts", ok(getDocs(collection(admin, "accounts"))));
+await t("driver can't list accounts", no(getDocs(collection(na, "accounts"))));
+await t("customer can't list accounts", no(getDocs(collection(u6, "accounts"))));
 await t("customer lists own", ok(getDocs(query(collection(cust, "requests"), where("customerId", "==", "c1")))));
 await t("only admin edits config", no(setDoc(doc(cust, "config/public"), { adminPhone: "1" })));
 console.log(n, "passed"); await env.clearFirestore(); await env.cleanup(); process.exit();
