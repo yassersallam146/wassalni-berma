@@ -89,6 +89,11 @@ await t("taxi on a private car request refused", no(setDoc(doc(drv5, "requests/t
 await t("tuktuk on a taxi request refused", no(setDoc(doc(na, "requests/t2/offers/n1"), { ...O, driverId: "n1" })));
 await t("customer accepts the taxi", ok(updateDoc(doc(cust, "requests/t1"), { status: "accepted", driverId: "d5", price: 30 })));
 await t("busy taxi still offers on another request", ok((async () => { await env.withSecurityRulesDisabled(c => setDoc(doc(c.firestore(), "requests/t4"), R)); await setDoc(doc(drv5, "requests/t4/offers/d5"), OT); })()));
+const u6 = as("u6", mail("01000000006"));
+await t("account record with a name", ok(setDoc(doc(u6, "accounts/u6"), { phone: "01000000006", name: "منى", createdAt: 1 })));
+await t("admin lists accounts", ok(getDocs(collection(admin, "accounts"))));
+await t("driver can't list accounts", no(getDocs(collection(drv5, "accounts"))));
+await t("customer can't list accounts", no(getDocs(collection(u6, "accounts"))));
 await t("customer lists own", ok(getDocs(query(collection(cust, "requests"), where("customerId", "==", "c1")))));
 await t("only admin edits config", no(setDoc(doc(cust, "config/public"), { adminPhone: "1" })));
 console.log(n, "passed"); await env.clearFirestore(); await env.cleanup(); process.exit();
