@@ -94,6 +94,33 @@ await t("account record with a name", ok(setDoc(doc(u6, "accounts/u6"), { phone:
 await t("admin lists accounts", ok(getDocs(collection(admin, "accounts"))));
 await t("driver can't list accounts", no(getDocs(collection(drv5, "accounts"))));
 await t("customer can't list accounts", no(getDocs(collection(u6, "accounts"))));
+// مدير مساعد
+const m1 = as("m1", mail("01000000008"));
+await t("not a manager yet", no(getDocs(collection(m1, "applications"))));
+await t("can't make himself manager", no(setDoc(doc(m1, "admins/m1"), { phone: "01000000008", name: "x", createdAt: 1 })));
+await t("owner adds a manager", ok(setDoc(doc(admin, "admins/m1"), { phone: "01000000008", name: "مدير", createdAt: 1 })));
+await t("manager knows he is one", ok(getDoc(doc(m1, "admins/m1"))));
+await t("manager reads applications", ok(getDocs(collection(m1, "applications"))));
+await t("manager lists users", ok(getDocs(collection(m1, "accounts"))));
+await t("manager updates a driver", ok(updateDoc(doc(m1, "drivers/d5"), { available: true })));
+await t("manager can't add managers", no(setDoc(doc(m1, "admins/u6"), { phone: "01000000006", name: "x", createdAt: 1 })));
+await t("manager can't list managers", no(getDocs(collection(m1, "admins"))));
+await t("user can't read a manager record", no(getDoc(doc(u6, "admins/m1"))));
+await t("owner removes the manager", ok((async () => { const w = writeBatch(admin); w.delete(doc(admin, "admins/m1")); await w.commit(); })()));
+await t("removed manager loses access", no(getDocs(collection(m1, "applications"))));
+// وصول الطلب
+await env.withSecurityRulesDisabled(c => setDoc(doc(c.firestore(), "requests/g1"), R));
+await t("driver confirms receiving", ok(setDoc(doc(drv5, "requests/g1/got/d5"), { at: 5, via: "push" })));
+await t("confirming for another driver refused", no(setDoc(doc(drv5, "requests/g1/got/n1"), { at: 5, via: "push" })));
+await t("customer can't fake a receipt", no(setDoc(doc(cust, "requests/g1/got/c1"), { at: 5, via: "x" })));
+await t("customer sees receipts", ok(getDocs(collection(cust, "requests/g1/got"))));
+await t("stranger can't see receipts", no(getDocs(collection(u6, "requests/g1/got"))));
+await t("driver saves phone token", ok(setDoc(doc(drv5, "tokens/d5"), { token: "abc", v: 3, at: 1 })));
+await t("token of another refused", no(setDoc(doc(drv5, "tokens/n1"), { token: "abc", v: 3, at: 1 })));
+await t("customer can't read tokens", no(getDoc(doc(cust, "tokens/d5"))));
+await t("driver saves app version", ok(setDoc(doc(drv5, "devices/d5"), { v: 3, os: "android", at: 1 })));
+await t("customer can't read versions", no(getDocs(collection(cust, "devices"))));
+await t("customer can't write the push mark", no(setDoc(doc(cust, "requests/g1/pushed/open"), { at: 1 })));
 await t("customer lists own", ok(getDocs(query(collection(cust, "requests"), where("customerId", "==", "c1")))));
 await t("only admin edits config", no(setDoc(doc(cust, "config/public"), { adminPhone: "1" })));
 console.log(n, "passed"); await env.clearFirestore(); await env.cleanup(); process.exit();

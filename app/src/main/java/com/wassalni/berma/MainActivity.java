@@ -128,6 +128,7 @@ public class MainActivity extends Activity {
     private void login(String phone, String pass) {
         FirebaseAuth.getInstance().signInWithEmailAndPassword(phone + "@" + HOST, pass).addOnCompleteListener(t -> {
             Log.i("WB", "LOGIN " + t.isSuccessful());
+            Push.save(this);
             if (Fb.prefs(this).getBoolean("online", false)) RingService.start(this);
             poke();
         });
@@ -141,6 +142,11 @@ public class MainActivity extends Activity {
     }
     /** نسخة الاختبار الآلي بس. */
     private void test(Intent i) {
+        if (i.getStringExtra("push") != null) {
+            java.util.Map<String, String> d = new java.util.HashMap<>();
+            d.put("id", i.getStringExtra("push")); d.put("uid", FirebaseAuth.getInstance().getUid()); d.put("vehicle", "taxi"); d.put("title", "طلب رحلة جديد"); d.put("text", "برما\n⬇\nطنطا"); d.put("kind", "open");
+            Push.handle(this, d); return;
+        }
         if (i.getStringExtra("phone") == null) return;
         setOnline(true, i.getStringExtra("vehicle")); login(i.getStringExtra("phone"), i.getStringExtra("pass"));
     }
@@ -149,7 +155,12 @@ public class MainActivity extends Activity {
     final class Bridge {
         @JavascriptInterface public int version() { return BuildConfig.VERSION_CODE; }
         @JavascriptInterface public void driver(String phone, String pass) { runOnUiThread(() -> login(phone, pass)); }
-        @JavascriptInterface public void logout() { runOnUiThread(() -> { setOnline(false, ""); FirebaseAuth.getInstance().signOut(); }); }
+        @JavascriptInterface public void logout() { runOnUiThread(() -> { setOnline(false, "");
+            com.google.firebase.auth.FirebaseUser u = FirebaseAuth.getInstance().getCurrentUser();
+            if (u == null) return;
+            // الموبايل ده مايستقبلش طلبات الحساب بعد الخروج
+            com.google.firebase.firestore.FirebaseFirestore.getInstance().collection("tokens").document(u.getUid()).delete();
+            FirebaseAuth.getInstance().signOut(); }); }
         @JavascriptInterface public void online(boolean on, String vehicle, String uid) { runOnUiThread(() -> setOnline(on, vehicle)); }
         @JavascriptInterface public void keep(boolean on) {
             runOnUiThread(() -> {
@@ -159,6 +170,9 @@ public class MainActivity extends Activity {
             });
         }
         @JavascriptInterface public void notify(String text, String hash) { RingService.message(MainActivity.this, text, hash); }
+        @JavascriptInterface public void share(String text) {
+            runOnUiThread(() -> { try { startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), "ابعت الدعوة")); } catch (Exception e) { Log.w("WB", "share", e); } });
+        }
         @JavascriptInterface public void testRing() { RingService.send(MainActivity.this, RingService.TEST); }
         @JavascriptInterface public void open(String url) { runOnUiThread(() -> external(Uri.parse(url))); }
         @JavascriptInterface public String status() {

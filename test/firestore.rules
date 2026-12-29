@@ -1,8 +1,10 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{db}/documents {
-    // الإدارة: حساب جوجل صاحب التطبيق بس
-    function isAdmin() { return request.auth != null && request.auth.token.get('email', '') == 'admin@example.com' && request.auth.token.get('email_verified', false) == true; }
+    // صاحب التطبيق: حساب جوجل ده بس
+    function isOwner() { return request.auth != null && request.auth.token.get('email', '') == 'admin@example.com' && request.auth.token.get('email_verified', false) == true; }
+    // المدير المساعد: حساب برقم وكلمة سر، وصاحب التطبيق اختاره بنفسه (admins/{uid})
+    function isAdmin() { return isOwner() || (request.auth != null && request.auth.token.get('email', '') != '' && exists(/databases/$(db)/documents/admins/$(request.auth.uid))); }
     function signedIn() { return request.auth != null; }
     function me() { return request.auth.uid; }
     function driverDoc(id) { return get(/databases/$(db)/documents/drivers/$(id)).data; }
@@ -13,6 +15,29 @@ service cloud.firestore {
     match /config/public {
       allow read: if signedIn();
       allow write: if isAdmin();
+    }
+
+    // صاحب التطبيق بس يضيف أو يشيل مدير
+    match /admins/{uid} {
+      allow read: if isOwner() || (signedIn() && me() == uid);
+      allow write: if isOwner();
+    }
+
+    // عنوان موبايل السائق لإشعارات جوجل، ومايقراهوش غير السيرفر والإدارة
+    match /tokens/{uid} {
+      allow read: if isAdmin();
+      allow create, update: if signedIn() && me() == uid
+        && request.resource.data.keys().hasOnly(['token','v','at'])
+        && request.resource.data.token is string && request.resource.data.token.size() <= 4096;
+      allow delete: if isAdmin() || (signedIn() && me() == uid);
+    }
+
+    // نسخة التطبيق اللي عند السائق
+    match /devices/{uid} {
+      allow read, delete: if isAdmin();
+      allow create, update: if signedIn() && me() == uid
+        && request.resource.data.keys().hasOnly(['v','os','at'])
+        && request.resource.data.v is int && request.resource.data.os is string && request.resource.data.os.size() <= 20;
     }
 
     match /applications/{uid} {
@@ -141,6 +166,16 @@ service cloud.firestore {
           && request.resource.data.phone.matches('^01[0125][0-9]{8}$');
         allow delete: if isAdmin();
       }
+
+      // مين من السائقين الطلب وصله
+      match /got/{uid} {
+        allow read: if isAdmin() || (signedIn() && req(id).customerId == me());
+        allow create, update: if signedIn() && me() == uid && activeDriver()
+          && request.resource.data.keys().hasOnly(['at','via'])
+          && request.resource.data.at is int && request.resource.data.via is string && request.resource.data.via.size() <= 10;
+        allow delete: if isAdmin();
+      }
+      match /pushed/{x} { allow read, delete: if isAdmin(); }
 
       match /offers/{uid} {
         allow read: if isAdmin() || (signedIn() && (me() == uid || req(id).customerId == me()));

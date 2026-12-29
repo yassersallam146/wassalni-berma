@@ -36,7 +36,7 @@ import java.util.Set;
 public class RingService extends Service {
     static final String CH_ON = "online", CH_RING = "ring2", CH_MSG = "msg";
     static final int ID_ON = 1, ID_RING = 2, ID_MSG = 3;
-    static final String STOP_RING = "stopRing", TEST = "test";
+    static final String STOP_RING = "stopRing", TEST = "test", PUSH = "push";
     static RingActivity screen;
 
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -46,7 +46,9 @@ public class RingService extends Service {
     private PowerManager.WakeLock lock;
     private MediaPlayer player;
     private String ringing, listenKey = "";
-    private boolean firstOpen, firstJobs;
+    private boolean firstOpen, firstJobs, warned;
+    private final Set<String> openNow = new HashSet<>(), handled = new HashSet<>();
+    private int oldVolume = -1;
     private final Runnable quiet = () -> stopRing(false);
     private final Runnable retry = () -> { listenKey = ""; refresh(); };
 
@@ -89,7 +91,9 @@ public class RingService extends Service {
     @Override public int onStartCommand(Intent i, int f, int id) {
         foreground();
         String a = i == null ? null : i.getAction();
-        if (STOP_RING.equals(a)) stopRing(true);
+        // السائق داس «شوف الطلب» أو «تجاهل»: مايرنش تاني لنفس الطلب
+        if (STOP_RING.equals(a)) { if (ringing != null) handled.add(ringing); stopRing(true); }
+        if (PUSH.equals(a)) push(i);
         if (TEST.equals(a)) ring("test", "تجربة الرن", "كده الموبايل هيرن لما ييجي طلب", 12000);
         refresh();
         return START_STICKY;
@@ -100,7 +104,7 @@ public class RingService extends Service {
     private void foreground() {
         boolean on = online();
         Notification n = builder(this, CH_ON).setContentTitle(on ? "إنت متاح" : "وصّلني برما")
-            .setContentText(on ? "مستنيين طلبات، والموبايل هيرن أول ما ييجي طلب" : "بنتابع طلبك")
+            .setContentText(on && warned ? "الطلبات مش بتوصلك. دوس هنا وادخل بكلمة السر" : on ? "مستنيين طلبات، والموبايل هيرن أول ما ييجي طلب" : "بنتابع طلبك")
             .setOngoing(true).setContentIntent(open(this, on ? "driver" : "trips", 1)).build();
         try {
             if (Build.VERSION.SDK_INT >= 34) startForeground(ID_ON, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
@@ -122,10 +126,15 @@ public class RingService extends Service {
         Fb.init(this);
         FirebaseUser u = FirebaseAuth.getInstance().getCurrentUser();
         String vehicle = Fb.prefs(this).getString("vehicle", "");
-        if (u == null || vehicle.isEmpty()) return;
+        if (u == null || vehicle.isEmpty()) {
+            // مكتوب «متاح» بس مفيش دخول، يعني الطلبات مش بتوصل. لازم السائق يعرف
+            if (!warned) { warned = true; foreground(); message(this, "الطلبات مش بتوصلك. افتح التطبيق وادخل بكلمة السر", "driver"); }
+            return;
+        }
+        if (warned) { warned = false; foreground(); }
         String key = u.getUid() + vehicle;
         if (key.equals(listenKey)) return;
-        clear(); listenKey = key; firstOpen = firstJobs = true;
+        clear(); listenKey = key; firstOpen = firstJobs = true; Push.save(this);
         listen(u.getUid(), vehicle);
     }
 
@@ -148,13 +157,15 @@ public class RingService extends Service {
             Set<String> now = new HashSet<>();
             for (DocumentSnapshot r : s.getDocuments()) {
                 now.add(r.getId());
-                if (!seen.add(r.getId()) || uid.equals(r.getString("customerId"))) continue;
+                if (uid.equals(r.getString("customerId"))) continue;
+                if (!seen.add(r.getId())) continue;
                 Number t = (Number) r.get("createdAt");
                 if (firstOpen && (t == null || System.currentTimeMillis() - t.longValue() > 600000)) continue;
                 boolean del = "delivery".equals(r.getString("service"));
-                ring(r.getId(), del ? "طلب توصيل جديد" : "مشوار جديد", place(r, "from") + "\n⬇\n" + place(r, "to") + ("now".equals(r.get("when")) ? "" : "\n(حجز بميعاد)"), 35000);
+                got(r.getId(), "live");
+                ringOpen(r.getId(), del ? "طلب توصيل جديد" : "طلب رحلة جديد", place(r, "from") + "\n⬇\n" + place(r, "to") + ("now".equals(r.get("when")) ? "" : "\n(حجز بميعاد)"));
             }
-            firstOpen = false;
+            firstOpen = false; openNow.clear(); openNow.addAll(now);
             if (ringing != null && !"test".equals(ringing) && !now.contains(ringing)) stopRing(true);
         }));
         regs.add(db.collection("requests").whereEqualTo("driverId", uid).addSnapshotListener((s, e) -> {
@@ -163,7 +174,7 @@ public class RingService extends Service {
             for (DocumentSnapshot r : s.getDocuments()) {
                 String st = r.getString("status"), old = jobs.put(r.getId(), st == null ? "" : st);
                 if (firstJobs) continue;
-                if ("accepted".equals(st) && !"accepted".equals(old)) ring(r.getId() + "!", "العميل اختار عرضك", r.getString("customerName") + "\n" + place(r, "from"), 20000);
+                if ("accepted".equals(st) && !"accepted".equals(old) && seen.add(r.getId() + "!")) ring(r.getId() + "!", "العميل اختار عرضك", r.getString("customerName") + "\n" + place(r, "from"), 20000);
                 if ("cancelled".equals(st) && old != null && !"cancelled".equals(old)) { stopRing(true); message(this, "العميل لغى المشوار", "driver"); }
             }
             firstJobs = false;
@@ -171,6 +182,33 @@ public class RingService extends Service {
         }));
     }
 
+    /** طلب وصل عن طريق إشعار جوجل. لو وصل قبلها من الاتصال المباشر مايرنش مرتين. */
+    private void push(Intent i) {
+        String id = i.getStringExtra("id"), title = i.getStringExtra("title"), text = i.getStringExtra("text");
+        if (id == null) return;
+        if ("accepted".equals(i.getStringExtra("kind"))) { if (seen.add(id + "!")) ring(id + "!", title, text, 20000); return; }
+        got(id, "push");
+        if (seen.add(id)) { openNow.add(id); ringOpen(id, title, text); }
+    }
+    /** يسجّل إن الطلب وصل للموبايل ده. */
+    private void got(String id, String via) {
+        FirebaseUser u = FirebaseAuth.getInstance().getCurrentUser();
+        if (u == null) return;
+        Map<String, Object> d = new HashMap<>(); d.put("at", System.currentTimeMillis()); d.put("via", via);
+        FirebaseFirestore.getInstance().collection("requests").document(id).collection("got").document(u.getUid()).set(d)
+            .addOnCompleteListener(t -> Log.i("WB", "GOT " + via + " " + t.isSuccessful()));
+    }
+    /** يرن، ولو السائق ماخدش باله والطلب لسه مفتوح يرن مرة تانية بعد دقيقة. */
+    private void ringOpen(String id, String title, String text) {
+        ring(id, title, text, 35000);
+        main.postDelayed(() -> {
+            FirebaseUser u = FirebaseAuth.getInstance().getCurrentUser();
+            if (u == null || !online() || handled.contains(id) || !openNow.contains(id)) return;
+            FirebaseFirestore.getInstance().collection("requests").document(id).collection("offers").document(u.getUid()).get().addOnSuccessListener(o -> {
+                if (!o.exists() && ringing == null && openNow.contains(id) && !handled.contains(id)) { Log.i("WB", "AGAIN"); ring(id, title, text, 35000); }
+            });
+        }, 60000);
+    }
     private static String place(DocumentSnapshot r, String k) { Object t = r.get(k + ".text"); return t == null ? "" : String.valueOf(t); }
 
     private void ring(String id, String title, String text, int ms) {
@@ -190,7 +228,11 @@ public class RingService extends Service {
             Uri u = RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_RINGTONE);
             if (u == null) u = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
             player = new MediaPlayer();
-            player.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+            // صوت المنبّه: بيشتغل حتى لو الموبايل صامت
+            android.media.AudioManager am = getSystemService(android.media.AudioManager.class);
+            int s = android.media.AudioManager.STREAM_ALARM, now = am.getStreamVolume(s), want = Math.round(am.getStreamMaxVolume(s) * .85f);
+            if (now < want) { oldVolume = now; am.setStreamVolume(s, want, 0); }
+            player.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
             player.setDataSource(this, u); player.setLooping(true); player.prepare(); player.start();
         } catch (Exception e) { Log.w("WB", "sound", e); }
         try {
@@ -204,6 +246,7 @@ public class RingService extends Service {
     private void stopRing(boolean drop) {
         main.removeCallbacks(quiet);
         if (player != null) { try { player.stop(); } catch (Exception ignored) {} player.release(); player = null; }
+        if (oldVolume >= 0) { try { getSystemService(android.media.AudioManager.class).setStreamVolume(android.media.AudioManager.STREAM_ALARM, oldVolume, 0); } catch (Exception ignored) {} oldVolume = -1; }
         try { getSystemService(Vibrator.class).cancel(); } catch (Exception ignored) {}
         if (drop) getSystemService(NotificationManager.class).cancel(ID_RING);
         boolean was = ringing != null; ringing = null;
