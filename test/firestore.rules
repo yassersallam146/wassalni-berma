@@ -33,6 +33,8 @@ service cloud.firestore {
     }
 
     // نسخة التطبيق اللي عند السائق
+    // ربط السائق بتليجرام: السيرفر بس اللي بيكتب
+    match /tg/{uid} { allow read, delete: if isAdmin() || (signedIn() && me() == uid); }
     match /devices/{uid} {
       allow read, delete: if isAdmin();
       allow create, update: if signedIn() && me() == uid
@@ -176,6 +178,7 @@ service cloud.firestore {
         allow delete: if isAdmin();
       }
       match /pushed/{x} { allow read, delete: if isAdmin(); }
+      match /tg/{uid} { allow read, delete: if isAdmin(); }
 
       match /offers/{uid} {
         allow read: if isAdmin() || (signedIn() && (me() == uid || req(id).customerId == me()));
