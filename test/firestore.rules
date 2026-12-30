@@ -165,9 +165,13 @@ service cloud.firestore {
             && request.resource.data.driverId == null && request.resource.data.price == null);
       allow delete: if isAdmin();
 
-      // رقم العميل: يشوفه العميل والإدارة والسائق اللي اتختار بس
+      // رقم العميل: يشوفه العميل والإدارة والسائق اللي اتختار، وتاكسي برما في الطلبات المفتوحة الجديدة
+      function taxiSees() {
+        return activeDriver() && get(/databases/$(db)/documents/drivers/$(me())).data.vehicle == 'taxi'
+          && req(id).status == 'open' && req(id).vehicle in ['tuktuk','taxi'] && req(id).createdAt > 1798664400000;
+      }
       match /private/contact {
-        allow read: if isAdmin() || (signedIn() && (req(id).customerId == me() || req(id).driverId == me()));
+        allow read: if isAdmin() || (signedIn() && (req(id).customerId == me() || req(id).driverId == me() || taxiSees()));
         allow create: if signedIn()
           && getAfter(/databases/$(db)/documents/requests/$(id)).data.customerId == me()
           && request.resource.data.keys().hasOnly(['phone'])
