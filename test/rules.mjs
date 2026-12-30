@@ -134,6 +134,17 @@ await t("admin clears sent messages", ok(deleteDoc(doc(admin, "requests/g1/tg/d5
 await t("admin lists links", ok(getDocs(collection(admin, "tg"))));
 await t("driver removes own link", ok(deleteDoc(doc(drv5, "tg/d5"))));
 await t("admin turns iPhone ring on", ok(setDoc(doc(admin, "config/public"), { adminPhone: "", streets: [], tgOn: true })));
+// كود رن الآيفون
+const KEY = "AbCdEfGhIjKlMnOpQrStUv";
+await t("driver saves ring key", ok(setDoc(doc(drv5, "bark/d5"), { key: KEY, at: 1 })));
+await t("driver updates ring key", ok(setDoc(doc(drv5, "bark/d5"), { key: KEY + "2", at: 2 })));
+await t("ring key as a link refused", no(setDoc(doc(drv5, "bark/d5"), { key: "https://evil.example/a", at: 1 })));
+await t("extra field refused", no(setDoc(doc(drv5, "bark/d5"), { key: KEY, at: 1, x: 1 })));
+await t("ring key for another refused", no(setDoc(doc(cust, "bark/d5"), { key: KEY, at: 1 })));
+await t("customer can't read a ring key", no(getDoc(doc(cust, "bark/d5"))));
+await t("customer can't list ring keys", no(getDocs(collection(cust, "bark"))));
+await t("admin lists ring keys", ok(getDocs(collection(admin, "bark"))));
+await t("driver removes ring key", ok(deleteDoc(doc(drv5, "bark/d5"))));
 await t("customer lists own", ok(getDocs(query(collection(cust, "requests"), where("customerId", "==", "c1")))));
 await t("only admin edits config", no(setDoc(doc(cust, "config/public"), { adminPhone: "1" })));
 console.log(n, "passed"); await env.clearFirestore(); await env.cleanup(); process.exit();

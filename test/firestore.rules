@@ -35,6 +35,12 @@ service cloud.firestore {
     // نسخة التطبيق اللي عند السائق
     // ربط السائق بتليجرام: السيرفر بس اللي بيكتب
     match /tg/{uid} { allow read, delete: if isAdmin() || (signedIn() && me() == uid); }
+    // كود رن الآيفون: صاحبه بس اللي يكتبه
+    match /bark/{uid} {
+      allow read, delete: if isAdmin() || (signedIn() && me() == uid);
+      allow create, update: if signedIn() && me() == uid && request.resource.data.keys().hasOnly(['key','at'])
+        && request.resource.data.key is string && request.resource.data.key.matches('^[A-Za-z0-9]{10,40}$') && request.resource.data.at is int;
+    }
     match /devices/{uid} {
       allow read, delete: if isAdmin();
       allow create, update: if signedIn() && me() == uid
