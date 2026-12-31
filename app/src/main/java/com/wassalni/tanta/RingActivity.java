@@ -25,18 +25,18 @@ public class RingActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         int p = dp(24);
         LinearLayout v = new LinearLayout(this);
-        v.setOrientation(LinearLayout.VERTICAL); v.setPadding(p, p * 2, p, p); v.setLayoutDirection(View.LAYOUT_DIRECTION_RTL); v.setBackgroundColor(0xff2fce7b);
+        v.setOrientation(LinearLayout.VERTICAL); v.setPadding(p, p * 2, p, p); v.setLayoutDirection(View.LAYOUT_DIRECTION_RTL); v.setBackgroundColor(0xff16181a);
         LinearLayout mid = new LinearLayout(this); mid.setOrientation(LinearLayout.VERTICAL); mid.setGravity(Gravity.CENTER);
         title = label(34, true); text = label(24, false);
         mid.addView(title); mid.addView(text);
         v.addView(mid, new LinearLayout.LayoutParams(-1, 0, 1));
-        v.addView(button("شوف الطلب", 0xff0b7a4b, x -> {
+        v.addView(button("شوف الطلب وابعت سعرك", 0xff0b7a4b, x -> {
             RingService.send(this, RingService.STOP_RING);
             if (Build.VERSION.SDK_INT >= 26) getSystemService(KeyguardManager.class).requestDismissKeyguard(this, null);
             startActivity(new Intent(this, MainActivity.class).putExtra("hash", "driver").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP));
             finish();
         }));
-        v.addView(button("تجاهل", 0xff1d1a16, x -> { RingService.send(this, RingService.STOP_RING); finish(); }));
+        v.addView(button("تجاهل", 0xff4a4e54, x -> { RingService.send(this, RingService.STOP_RING); finish(); }));
         setContentView(v);
         fill(getIntent());
         RingService.screen = this;
@@ -47,7 +47,7 @@ public class RingActivity extends Activity {
     private void fill(Intent i) { title.setText(i.getStringExtra("title")); text.setText(i.getStringExtra("text")); }
     private int dp(int d) { return Math.round(d * getResources().getDisplayMetrics().density); }
     private TextView label(int sp, boolean bold) {
-        TextView t = new TextView(this); t.setTextSize(sp); t.setTextColor(0xff1d1a16); t.setGravity(Gravity.CENTER); t.setPadding(0, dp(12), 0, dp(12));
+        TextView t = new TextView(this); t.setTextSize(sp); t.setTextColor(0xffffffff); t.setGravity(Gravity.CENTER); t.setPadding(0, dp(12), 0, dp(12));
         if (bold) t.setTypeface(Typeface.DEFAULT_BOLD); return t;
     }
     private Button button(String s, int color, View.OnClickListener l) {
