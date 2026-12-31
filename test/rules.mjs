@@ -215,6 +215,31 @@ await t("admin sees phone", ok(getDoc(doc(admin, "requests/pn/private/contact"))
   await off("v1", "w2"); await updateDoc(doc(cust, "requests/w2"), { status: "cancelled" }); await t("no phone after cancel", no(ph("v1", "w2")));
   await t("admin reads offers", ok(getDocs(collection(admin, "requests/w1/offers"))));
   await t("driver can't read others offers", no(getDocs(collection(u("v2"), "requests/w1/offers")))); }
+// مركبات جديدة، والسائق يغيّر نوعه بنفسه
+{ const u = x => env.authenticatedContext(x).firestore(), now = 1900000000000, sw = (d, o) => updateDoc(doc(u(d), "drivers/" + d), o), S = (from, to) => ({ from, to, at: now });
+  await env.withSecurityRulesDisabled(async c => { const f = c.firestore(); for (const [i, x] of [["s1", {}], ["s2", { cars: { private: { thumb: "P" } } }], ["s3", { vehicle: "taxi" }], ["s4", { active: false }]]) await setDoc(doc(f, "drivers/" + i), { ...D, name: i, available: true, ...x }); });
+  const mk = (id, o) => { const { ...x } = { ...R, ...o }; return setDoc(doc(cust, "requests/" + id), x); };
+  for (const v of ["trike", "moto", "micro"]) await t("customer asks for " + v, ok(mk("n" + v, { service: v, vehicle: v })));
+  await t("bike for delivery", ok(mk("nb", { service: "delivery", vehicle: "bike", items: "عيش" })));
+  await t("bike for a ride refused", no(mk("nb2", { service: "tuktuk", vehicle: "bike" })));
+  await t("unknown vehicle refused", no(mk("nb3", { service: "tuktuk", vehicle: "plane" })));
+  await t("driver changes type himself", ok(sw("s1", { vehicle: "trike", thumb: "", on: ["trike"], swap: S("tuktuk", "trike") })));
+  await t("then offers with the new type", ok(setDoc(doc(u("s1"), "requests/ntrike/offers/s1"), { ...O, driverId: "s1", name: "s1", vehicle: "trike" })));
+  await t("change without notice refused", no(sw("s1", { vehicle: "moto", on: ["moto"] })));
+  await t("can't become the taxi", no(sw("s1", { vehicle: "taxi", thumb: "", on: ["taxi"], swap: S("trike", "taxi") })));
+  await t("notice must match", no(sw("s1", { vehicle: "moto", thumb: "", on: ["moto"], swap: S("trike", "bike") })));
+  await t("can't change name with it", no(sw("s1", { vehicle: "moto", thumb: "", on: ["moto"], name: "x", swap: S("trike", "moto") })));
+  await t("huge photo refused", no(sw("s1", { vehicle: "moto", thumb: "x".repeat(60001), on: ["moto"], swap: S("trike", "moto") })));
+  await t("second car changed", ok(sw("s2", { cars: { micro: { thumb: "" } }, on: ["tuktuk", "micro"], swap: S("private", "micro") })));
+  await t("can't add an extra car this way", no(sw("s2", { cars: { micro: { thumb: "" }, bike: { thumb: "" } }, on: ["tuktuk"], swap: S("micro", "bike") })));
+  await t("can't pick a type he has", no(sw("s2", { vehicle: "micro", thumb: "", on: ["micro"], swap: S("tuktuk", "micro") })));
+  await t("first car of two changed", ok(sw("s2", { vehicle: "moto", thumb: "", on: ["moto", "micro"], swap: S("tuktuk", "moto") })));
+  await t("taxi can't change itself", no(sw("s3", { vehicle: "moto", thumb: "", on: ["moto"], swap: S("taxi", "moto") })));
+  await t("stopped driver can't change", no(sw("s4", { vehicle: "moto", thumb: "", on: ["moto"], swap: S("tuktuk", "moto") })));
+  await t("can't change another driver", no(updateDoc(doc(u("s2"), "drivers/s1"), { vehicle: "moto", thumb: "", on: ["moto"], swap: S("trike", "moto") })));
+  await t("admin clears the notice", ok(updateDoc(doc(admin, "drivers/s1"), { swap: null })));
+  await t("he can change again", ok(sw("s1", { vehicle: "bike", thumb: "", on: ["bike"], swap: S("trike", "bike") })));
+  await t("available still works after", ok(sw("s1", { available: false }))); }
 await t("customer lists own", ok(getDocs(query(collection(cust, "requests"), where("customerId", "==", "c1")))));
 await t("only admin edits config", no(setDoc(doc(cust, "config/public"), { adminPhone: "1" })));
 console.log(n, "passed"); await env.clearFirestore(); await env.cleanup(); process.exit();

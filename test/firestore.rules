@@ -15,6 +15,7 @@ service cloud.firestore {
     // المركبة دي بتاعة السائق فعلاً: الأساسية، أو واحدة الإدارة وافقت عليها
     function hasCar(d, v) { return d.vehicle == v || v in d.get('cars', {}); }
     function thumbOf(d, v) { return d.vehicle == v ? d.thumb : d.cars[v].thumb; }
+    function kinds() { return ['tuktuk','private','suzuki','pickup','trike','moto','micro','bike']; }
     function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
 
     match /config/public {
@@ -62,7 +63,7 @@ service cloud.firestore {
           && d.phone is string && d.phone.matches('^01[0125][0-9]{8}$')
           && d.age is int && d.age >= 18 && d.age <= 85
           // «تاكسي برما» الإدارة بس هي اللي بتحدده
-          && d.vehicle in ['tuktuk','private','suzuki','pickup']
+          && d.vehicle in kinds()
           && d.note is string && d.note.size() <= 200
           && d.wa is bool
           && d.photos is list && d.photos.size() <= 3
@@ -81,7 +82,7 @@ service cloud.firestore {
       allow create, update: if isAdmin() || (activeDriver() && me() == uid
         && request.resource.data.keys().hasOnly(['name','phone','vehicle','photos','status','createdAt'])
         && request.resource.data.name == driverDoc(uid).name && request.resource.data.phone == driverDoc(uid).phone
-        && request.resource.data.vehicle in ['tuktuk','private','suzuki','pickup'] && !hasCar(driverDoc(uid), request.resource.data.vehicle)
+        && request.resource.data.vehicle in kinds() && !hasCar(driverDoc(uid), request.resource.data.vehicle)
         && request.resource.data.photos is list && request.resource.data.photos.size() <= 3
         && request.resource.data.status == 'pending' && request.resource.data.createdAt is number);
       allow delete: if isAdmin();
@@ -92,8 +93,21 @@ service cloud.firestore {
       allow create, delete: if isAdmin();
       allow update: if isAdmin() || (signedIn() && me() == uid && resource.data.active == true
         && changed().hasOnly(['available','on']) && request.resource.data.available is bool
-        && (!('on' in request.resource.data) || (request.resource.data.on is list && request.resource.data.on.size() <= 5
-          && request.resource.data.on.hasOnly(['taxi','tuktuk','private','suzuki','pickup']))))
+        && (!('on' in request.resource.data) || (request.resource.data.on is list && request.resource.data.on.size() <= 9
+          && request.resource.data.on.hasOnly(['taxi','tuktuk','private','suzuki','pickup','trike','moto','micro','bike']))))
+        // السائق يغيّر نوع مركبته بنفسه: نفس العدد، ومن غير «تاكسي برما»، والإدارة يوصلها علم في swap
+        || (signedIn() && me() == uid && resource.data.active == true
+          && changed().hasOnly(['vehicle','thumb','cars','on','swap']) && 'swap' in changed()
+          && request.resource.data.on is list && request.resource.data.on.size() <= 9
+          && request.resource.data.swap.keys().hasOnly(['from','to','at']) && request.resource.data.swap.to in kinds() && request.resource.data.swap.at is int
+          && hasCar(resource.data, request.resource.data.swap.from) && request.resource.data.swap.from != 'taxi' && !hasCar(resource.data, request.resource.data.swap.to)
+          && request.resource.data.thumb is string && request.resource.data.thumb.size() <= 60000
+          && ((resource.data.vehicle == request.resource.data.swap.from && request.resource.data.vehicle == request.resource.data.swap.to && !('cars' in changed()))
+            || (request.resource.data.vehicle == resource.data.vehicle && !('thumb' in changed()) && request.resource.data.cars is map
+              && request.resource.data.cars.diff(resource.data.cars).affectedKeys() == [request.resource.data.swap.from, request.resource.data.swap.to].toSet()
+              && !(request.resource.data.swap.from in request.resource.data.cars)
+              && request.resource.data.cars[request.resource.data.swap.to].keys().hasOnly(['thumb'])
+              && request.resource.data.cars[request.resource.data.swap.to].thumb is string && request.resource.data.cars[request.resource.data.swap.to].thumb.size() <= 60000)))
         // تقييم من عميل خلّص مشوار مع السائق: نجوم التقييم الجديد بس هي اللي تتضاف
         || (signedIn() && me() != uid && resource.data.active == true
           && changed().hasOnly(['ratingSum','ratingCount','lastRating'])
@@ -155,8 +169,10 @@ service cloud.firestore {
         && ((request.resource.data.status == 'open' && !('targets' in request.resource.data))
           || (request.resource.data.status == 'direct' && request.resource.data.targets is list && request.resource.data.targets.size() > 0 && request.resource.data.targets.size() <= 20))
         && request.resource.data.driverId == null && request.resource.data.price == null
-        && request.resource.data['service'] in ['taxi','tuktuk','private','suzuki','pickup','delivery']
-        && request.resource.data.vehicle in ['taxi','tuktuk','private','suzuki','pickup']
+        && request.resource.data['service'] in ['taxi','tuktuk','private','suzuki','pickup','trike','moto','micro','delivery']
+        && (request.resource.data.vehicle in kinds() || request.resource.data.vehicle == 'taxi')
+        // الدراجة لتوصيل الطلبات بس
+        && (request.resource.data.vehicle != 'bike' || request.resource.data['service'] == 'delivery')
         && request.resource.data.customerName is string && request.resource.data.customerName.size() <= 50
         && request.resource.data.note.size() <= 200
         && request.resource.data.get('items', '').size() <= 500
