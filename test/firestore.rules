@@ -12,6 +12,9 @@ service cloud.firestore {
     function req(id) { return get(/databases/$(db)/documents/requests/$(id)).data; }
     // الطلب مفتوح للسائق ده: للكل، أو مخصوص وهو من اللي اتختاروا
     function openTo(id) { return req(id).status == 'open' || (req(id).status == 'direct' && me() in req(id).targets); }
+    // المركبة دي بتاعة السائق فعلاً: الأساسية، أو واحدة الإدارة وافقت عليها
+    function hasCar(d, v) { return d.vehicle == v || v in d.get('cars', {}); }
+    function thumbOf(d, v) { return d.vehicle == v ? d.thumb : d.cars[v].thumb; }
     function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
 
     match /config/public {
@@ -72,11 +75,25 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // مركبة تانية لسائق مقبول: بتستنى موافقة الإدارة
+    match /cars/{uid} {
+      allow read: if isAdmin() || (signedIn() && me() == uid);
+      allow create, update: if isAdmin() || (activeDriver() && me() == uid
+        && request.resource.data.keys().hasOnly(['name','phone','vehicle','photos','status','createdAt'])
+        && request.resource.data.name == driverDoc(uid).name && request.resource.data.phone == driverDoc(uid).phone
+        && request.resource.data.vehicle in ['tuktuk','private','suzuki','pickup'] && !hasCar(driverDoc(uid), request.resource.data.vehicle)
+        && request.resource.data.photos is list && request.resource.data.photos.size() <= 3
+        && request.resource.data.status == 'pending' && request.resource.data.createdAt is number);
+      allow delete: if isAdmin();
+    }
+
     match /drivers/{uid} {
       allow read: if isAdmin() || (signedIn() && (me() == uid || resource.data.active == true));
       allow create, delete: if isAdmin();
       allow update: if isAdmin() || (signedIn() && me() == uid && resource.data.active == true
-        && changed().hasOnly(['available']) && request.resource.data.available is bool)
+        && changed().hasOnly(['available','on']) && request.resource.data.available is bool
+        && (!('on' in request.resource.data) || (request.resource.data.on is list && request.resource.data.on.size() <= 5
+          && request.resource.data.on.hasOnly(['taxi','tuktuk','private','suzuki','pickup']))))
         // تقييم من عميل خلّص مشوار مع السائق: نجوم التقييم الجديد بس هي اللي تتضاف
         || (signedIn() && me() != uid && resource.data.active == true
           && changed().hasOnly(['ratingSum','ratingCount','lastRating'])
@@ -179,11 +196,16 @@ service cloud.firestore {
 
       // رقم العميل: يشوفه العميل والإدارة والسائق اللي اتختار، وتاكسي برما في الطلبات المفتوحة الجديدة
       function taxiSees() {
-        return activeDriver() && get(/databases/$(db)/documents/drivers/$(me())).data.vehicle == 'taxi'
+        return activeDriver() && hasCar(driverDoc(me()), 'taxi')
           && openTo(id) && req(id).vehicle in ['tuktuk','taxi'] && req(id).createdAt > 1798664400000;
       }
+      // السائق اللي بعت سعر في التطبيق يقدر يبعته للعميل واتساب طول ما الطلب مفتوح
+      function offerSees() {
+        return activeDriver() && openTo(id) && req(id).createdAt > 1798750800000
+          && exists(/databases/$(db)/documents/requests/$(id)/offers/$(me()));
+      }
       match /private/contact {
-        allow read: if isAdmin() || (signedIn() && (req(id).customerId == me() || req(id).driverId == me() || taxiSees()));
+        allow read: if isAdmin() || (signedIn() && (req(id).customerId == me() || req(id).driverId == me() || taxiSees() || offerSees()));
         allow create: if signedIn()
           && getAfter(/databases/$(db)/documents/requests/$(id)).data.customerId == me()
           && request.resource.data.keys().hasOnly(['phone'])
@@ -211,10 +233,10 @@ service cloud.firestore {
           && request.resource.data.name == driverDoc(uid).name
           && request.resource.data.phone == driverDoc(uid).phone
           && request.resource.data.age == driverDoc(uid).age
-          && request.resource.data.vehicle == driverDoc(uid).vehicle
+          && hasCar(driverDoc(uid), request.resource.data.vehicle)
           // تاكسي برما يقدر يرد على طلبات التوكتوك كمان
-          && (request.resource.data.vehicle == req(id).vehicle || (driverDoc(uid).vehicle == 'taxi' && req(id).vehicle == 'tuktuk'))
-          && request.resource.data.thumb == driverDoc(uid).thumb
+          && (request.resource.data.vehicle == req(id).vehicle || (request.resource.data.vehicle == 'taxi' && req(id).vehicle == 'tuktuk'))
+          && request.resource.data.thumb == thumbOf(driverDoc(uid), request.resource.data.vehicle)
           && request.resource.data.wa == driverDoc(uid).wa
           && request.resource.data.price is int && request.resource.data.price > 0 && request.resource.data.price <= 10000
           && request.resource.data.note.size() <= 120;

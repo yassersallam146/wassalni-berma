@@ -184,6 +184,37 @@ await t("admin sees phone", ok(getDoc(doc(admin, "requests/pn/private/contact"))
   await t("customer accepts chosen offer", ok(updateDoc(doc(cust, "requests/x6"), { status: "accepted", driverId: "k1", price: 30 })));
   await t("no agreed after accepted", no(updateDoc(doc(cust, "requests/x6"), { status: "agreed", agreedWith: "k1" })));
   await t("customer cancels chosen", ok(mk("x7", {}).then(() => updateDoc(doc(cust, "requests/x7"), { status: "cancelled" })))); }
+// أكتر من مركبة، وواتساب السائق للعميل
+{ const u = x => env.authenticatedContext(x).firestore(), NEW = 1900000000000;
+  await env.withSecurityRulesDisabled(async c => { const f = c.firestore(); await setDoc(doc(f, "drivers/v1"), { ...D, name: "v1", available: true }); await setDoc(doc(f, "drivers/v2"), { ...D, name: "v2", available: true });
+    for (const [i, v, at, st] of [["w1", "private", NEW, "open"], ["w2", "tuktuk", NEW, "open"], ["w3", "tuktuk", 1700000000000, "open"], ["w4", "pickup", NEW, "open"]]) { await setDoc(doc(f, "requests/" + i), { ...R, vehicle: v, createdAt: at, status: st }); await setDoc(doc(f, `requests/${i}/private/contact`), { phone: "01012345678" }); } });
+  const C = { name: "v1", phone: D.phone, vehicle: "private", photos: [], status: "pending", createdAt: 1 }, car = (d, o) => setDoc(doc(u(d), "cars/" + d), { ...C, ...o }), off = (d, r, o = {}) => setDoc(doc(u(d), `requests/${r}/offers/${d}`), { ...O, driverId: d, name: d, ...o }), ph = (d, r) => getDoc(doc(u(d), `requests/${r}/private/contact`));
+  await t("driver asks for second vehicle", ok(car("v1", {})));
+  await t("can't ask for the taxi", no(car("v1", { vehicle: "taxi" })));
+  await t("can't ask for what he has", no(car("v1", { vehicle: "tuktuk" })));
+  await t("can't approve himself", no(car("v1", { status: "approved" })));
+  await t("can't use another name", no(car("v1", { name: "x" })));
+  await t("non driver can't ask", no(car("nobody", {})));
+  await t("other can't read it", no(getDoc(doc(u("v2"), "cars/v1"))));
+  await t("driver can't add a car to himself", no(updateDoc(doc(u("v1"), "drivers/v1"), { cars: { private: { thumb: "" } } })));
+  await t("offer on a car he lacks refused", no(off("v1", "w1", { vehicle: "private" })));
+  await t("admin lists cars", ok(getDocs(query(collection(admin, "cars"), where("status", "==", "pending")))));
+  await t("admin approves car", ok((() => { const w = writeBatch(admin); w.update(doc(admin, "drivers/v1"), { cars: { private: { thumb: "T" } }, on: ["tuktuk", "private"] }); w.update(doc(admin, "cars/v1"), { status: "approved", photos: [] }); return w.commit(); })()));
+  await t("driver turns one off", ok(updateDoc(doc(u("v1"), "drivers/v1"), { on: ["private"] })));
+  await t("bad list refused", no(updateDoc(doc(u("v1"), "drivers/v1"), { on: ["plane"] })));
+  await t("on must be a list", no(updateDoc(doc(u("v1"), "drivers/v1"), { on: "private" })));
+  await t("offer with second car", ok(off("v1", "w1", { vehicle: "private", thumb: "T" })));
+  await t("wrong photo refused", no(off("v1", "w1", { vehicle: "private", thumb: "" })));
+  await t("wrong car for the request refused", no(off("v1", "w2", { vehicle: "private", thumb: "T" })));
+  await t("offer with first car still works", ok(off("v1", "w2")));
+  await t("third kind refused", no(off("v1", "w4", { vehicle: "pickup" })));
+  await t("driver with a price reads phone", ok(ph("v1", "w2")));
+  await t("driver without a price can't", no(ph("v2", "w2")));
+  await t("old request stays hidden", ok(off("v1", "w3"))); await t("old request phone hidden", no(ph("v1", "w3")));
+  await t("withdrawn price loses phone", ok(deleteDoc(doc(u("v1"), "requests/w2/offers/v1")))); await t("no phone after withdraw", no(ph("v1", "w2")));
+  await off("v1", "w2"); await updateDoc(doc(cust, "requests/w2"), { status: "cancelled" }); await t("no phone after cancel", no(ph("v1", "w2")));
+  await t("admin reads offers", ok(getDocs(collection(admin, "requests/w1/offers"))));
+  await t("driver can't read others offers", no(getDocs(collection(u("v2"), "requests/w1/offers")))); }
 await t("customer lists own", ok(getDocs(query(collection(cust, "requests"), where("customerId", "==", "c1")))));
 await t("only admin edits config", no(setDoc(doc(cust, "config/public"), { adminPhone: "1" })));
 console.log(n, "passed"); await env.clearFirestore(); await env.cleanup(); process.exit();
