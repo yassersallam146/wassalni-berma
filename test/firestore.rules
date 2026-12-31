@@ -10,6 +10,8 @@ service cloud.firestore {
     function driverDoc(id) { return get(/databases/$(db)/documents/drivers/$(id)).data; }
     function activeDriver() { return signedIn() && exists(/databases/$(db)/documents/drivers/$(me())) && driverDoc(me()).active == true; }
     function req(id) { return get(/databases/$(db)/documents/requests/$(id)).data; }
+    // الطلب مفتوح للسائق ده: للكل، أو مخصوص وهو من اللي اتختاروا
+    function openTo(id) { return req(id).status == 'open' || (req(id).status == 'direct' && me() in req(id).targets); }
     function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
 
     match /config/public {
@@ -127,11 +129,14 @@ service cloud.firestore {
 
     match /requests/{id} {
       allow read: if isAdmin() || (signedIn() && (resource.data.customerId == me() || resource.data.driverId == me()
-        || (resource.data.status == 'open' && activeDriver())));
+        || (resource.data.status == 'open' && activeDriver())
+        // طلب مخصوص: السائقين اللي العميل اختارهم بس
+        || (resource.data.status == 'direct' && me() in resource.data.targets && activeDriver())));
       allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['customerId','customerName','service','vehicle','from','to','when','note','status','driverId','price','createdAt','items','value','payer','shop'])
+        && request.resource.data.keys().hasOnly(['customerId','customerName','service','vehicle','from','to','when','note','status','driverId','price','createdAt','items','value','payer','shop','targets'])
         && request.resource.data.customerId == me()
-        && request.resource.data.status == 'open'
+        && ((request.resource.data.status == 'open' && !('targets' in request.resource.data))
+          || (request.resource.data.status == 'direct' && request.resource.data.targets is list && request.resource.data.targets.size() > 0 && request.resource.data.targets.size() <= 20))
         && request.resource.data.driverId == null && request.resource.data.price == null
         && request.resource.data['service'] in ['taxi','tuktuk','private','suzuki','pickup','delivery']
         && request.resource.data.vehicle in ['taxi','tuktuk','private','suzuki','pickup']
@@ -142,12 +147,19 @@ service cloud.firestore {
         && request.resource.data.createdAt is number;
       allow update: if isAdmin()
         // العميل يختار عرض موجود فعلاً وبنفس سعره
-        || (signedIn() && resource.data.customerId == me() && resource.data.status == 'open'
+        || (signedIn() && resource.data.customerId == me() && resource.data.status in ['open','direct']
             && changed().hasOnly(['status','driverId','price']) && request.resource.data.status == 'accepted'
             && get(/databases/$(db)/documents/requests/$(id)/offers/$(request.resource.data.driverId)).data.price == request.resource.data.price
             && driverDoc(request.resource.data.driverId).active == true)
+        // العميل يبعت الطلب المخصوص للكل
+        || (signedIn() && resource.data.customerId == me() && resource.data.status == 'direct'
+            && changed().hasOnly(['status']) && request.resource.data.status == 'open')
+        // العميل اتفق مع سائق بالتليفون أو الواتساب
+        || (signedIn() && resource.data.customerId == me() && resource.data.status in ['open','direct']
+            && changed().hasOnly(['status','agreedWith']) && request.resource.data.status == 'agreed'
+            && request.resource.data.agreedWith is string && request.resource.data.agreedWith.size() <= 128)
         // العميل يلغي
-        || (signedIn() && resource.data.customerId == me() && resource.data.status in ['open','accepted']
+        || (signedIn() && resource.data.customerId == me() && resource.data.status in ['open','direct','accepted']
             && changed().hasOnly(['status']) && request.resource.data.status == 'cancelled')
         // العميل يأكد إنه وصل
         || (signedIn() && resource.data.customerId == me() && resource.data.status in ['accepted','onway']
@@ -168,7 +180,7 @@ service cloud.firestore {
       // رقم العميل: يشوفه العميل والإدارة والسائق اللي اتختار، وتاكسي برما في الطلبات المفتوحة الجديدة
       function taxiSees() {
         return activeDriver() && get(/databases/$(db)/documents/drivers/$(me())).data.vehicle == 'taxi'
-          && req(id).status == 'open' && req(id).vehicle in ['tuktuk','taxi'] && req(id).createdAt > 1798664400000;
+          && openTo(id) && req(id).vehicle in ['tuktuk','taxi'] && req(id).createdAt > 1798664400000;
       }
       match /private/contact {
         allow read: if isAdmin() || (signedIn() && (req(id).customerId == me() || req(id).driverId == me() || taxiSees()));
@@ -193,7 +205,7 @@ service cloud.firestore {
       match /offers/{uid} {
         allow read: if isAdmin() || (signedIn() && (me() == uid || req(id).customerId == me()));
         // بيانات العرض لازم تطابق بيانات السائق اللي الإدارة وافقت عليها
-        allow create, update: if signedIn() && me() == uid && activeDriver() && req(id).status == 'open'
+        allow create, update: if signedIn() && me() == uid && activeDriver() && openTo(id)
           && request.resource.data.keys().hasOnly(['driverId','name','phone','age','vehicle','thumb','wa','price','note','createdAt'])
           && request.resource.data.driverId == uid
           && request.resource.data.name == driverDoc(uid).name
