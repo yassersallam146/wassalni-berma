@@ -26,3 +26,4 @@ adb shell am start -n $P/.MainActivity; sleep 20; adb exec-out screencap -p > sh
 adb shell pidof $P | tee shots/release-pid.txt
 adb logcat -d -s WB:V AndroidRuntime:E | tee shots/log.txt
 echo "RINGS: $(grep -c 'RING ' shots/log.txt)"; test "$(grep -c 'RING ' shots/log.txt)" -ge 1
+# push token check
