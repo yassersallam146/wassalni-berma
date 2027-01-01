@@ -38,6 +38,50 @@ service cloud.firestore {
       allow delete: if isAdmin() || (signedIn() && me() == uid);
     }
 
+    // البلاغات: صاحب البلاغ يشوف بلاغه، وصاحب التطبيق والمدير اللي هو اختاره (rep) بس اللي يشوفوا الكل
+    function seesReports() { return isOwner() || (request.auth != null && request.auth.token.get('email', '') != '' && exists(/databases/$(db)/documents/admins/$(me()))
+      && get(/databases/$(db)/documents/admins/$(me())).data.get('rep', false) == true); }
+    match /reports/{id} {
+      allow read: if signedIn() && (resource.data.by == me() || seesReports());
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['by','role','type','text','photo','name','phone','reqId','driverId','trip','status','createdAt'])
+        && request.resource.data.by == me() && request.resource.data.status == 'new'
+        && ((request.resource.data.role == 'user' && request.resource.data.type in ['lost','driver','price','idea','other'])
+          || (request.resource.data.role == 'driver' && request.resource.data.type in ['found','cust','idea','other'] && activeDriver() && request.resource.data.driverId == me()))
+        && request.resource.data.text is string && request.resource.data.text.size() >= 3 && request.resource.data.text.size() <= 500
+        && request.resource.data.photo is string && request.resource.data.photo.size() <= 260000
+        && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 50
+        && (request.resource.data.phone == '' || request.resource.data.phone.matches('^01[0125][0-9]{8}$'))
+        && request.resource.data.driverId is string && request.resource.data.driverId.size() <= 128
+        && request.resource.data.trip is string && request.resource.data.trip.size() <= 360
+        && request.resource.data.createdAt is int
+        && request.resource.data.reqId is string && request.resource.data.reqId.size() <= 60
+        && (request.resource.data.reqId == '' || req(request.resource.data.reqId).customerId == me() || req(request.resource.data.reqId).driverId == me());
+      allow update: if seesReports() && changed().hasOnly(['reply','replyAt','status']);
+      allow delete: if seesReports();
+    }
+    // حاجة راكب نسيها: السائق اللي كان معاه يشوف وصفها بس، من غير اسم ولا رقم، ويرد لقاها ولا لأ
+    match /lost/{id} {
+      allow read: if signedIn() && (resource.data.by == me() || resource.data.driverId == me() || seesReports());
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['by','driverId','text','photo','trip','answer','createdAt'])
+        && request.resource.data.by == me() && request.resource.data.answer == ''
+        && getAfter(/databases/$(db)/documents/reports/$(id)).data.by == me() && getAfter(/databases/$(db)/documents/reports/$(id)).data.type == 'lost'
+        && getAfter(/databases/$(db)/documents/reports/$(id)).data.driverId == request.resource.data.driverId
+        && getAfter(/databases/$(db)/documents/reports/$(id)).data.text == request.resource.data.text
+        && getAfter(/databases/$(db)/documents/reports/$(id)).data.photo == request.resource.data.photo
+        && getAfter(/databases/$(db)/documents/reports/$(id)).data.trip == request.resource.data.trip
+        && driverDoc(request.resource.data.driverId).active == true && request.resource.data.createdAt is int;
+      allow update: if signedIn() && resource.data.driverId == me() && activeDriver()
+        && changed().hasOnly(['answer','answeredAt']) && request.resource.data.answer in ['yes','no'] && request.resource.data.answeredAt is int;
+      allow delete: if seesReports();
+    }
+    // مين التنبيه بالبلاغات يروحله
+    match /repto/{uid} {
+      allow read, delete: if isOwner() || (signedIn() && me() == uid);
+      allow create, update: if me() == uid && seesReports() && request.resource.data.keys().hasOnly(['at']);
+    }
+
     // نسخة التطبيق اللي عند السائق
     // ربط السائق بتليجرام: السيرفر بس اللي بيكتب
     match /tg/{uid} { allow read, delete: if isAdmin() || (signedIn() && me() == uid); }
