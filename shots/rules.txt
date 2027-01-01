@@ -1,0 +1,456 @@
+[33m[1m⚠  emulators:[22m[39m You are not currently authenticated so some features may not work correctly. Please run [1mfirebase login[22m to authenticate the CLI.
+[36m[1mi  emulators:[22m[39m Starting emulators: auth, firestore
+[33m[1m⚠ [22m[39m It appears you are running in a CI environment. You can avoid downloading the Firestore Emulator repeatedly by caching the /home/runner/.cache/firebase/emulators directory.
+[36m[1mi  firestore:[22m[39m downloading cloud-firestore-emulator-v1.19.8.jar...
+
+[36m[1mi  firestore:[22m[39m Firestore Emulator logging to [1mfirestore-debug.log[22m
+[32m[1m✔  firestore:[22m[39m Firestore Emulator UI websocket is running on 9150.
+[36m[1mi [22m[39m Running script: [1mnode rules.mjs[22m
+PASS driver applies
+[2027-01-01T15:44:29.308Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b913 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L118:24 for 'create' @ L118, evaluation error at L119:24 for 'update' @ L119, false for 'create' @ L118
+PASS under 18 refused
+[2027-01-01T15:44:29.333Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b914 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L118:24 for 'create' @ L118, evaluation error at L119:24 for 'update' @ L119, false for 'create' @ L118
+PASS someone else's phone refused
+[2027-01-01T15:44:29.353Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b912 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L119:24 for 'update' @ L119, false for 'update' @ L119
+PASS self approve refused
+[2027-01-01T15:44:29.368Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b915 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L138:32 for 'create' @ L138, evaluation error at L139:24 for 'update' @ L139, false for 'create' @ L138
+PASS self create driver refused
+PASS customer can't read applications
+PASS fake admin (unverified) refused
+PASS admin lists pending
+PASS admin approves
+PASS driver goes available
+[2027-01-01T15:44:29.553Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b91a error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L139:24 for 'update' @ L139, false for 'update' @ L139
+PASS driver can't change phone
+PASS customer lists active drivers
+PASS customer sends request
+PASS customer sends private car request
+PASS customer sends 7-seat van request
+PASS 7-seat van driver applies
+PASS customer sends pickup request
+[2027-01-01T15:44:29.679Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b91b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L198, evaluation error at L213:24 for 'update' @ L213, evaluation error at L248:26 for 'create' @ L248, false for 'create' @ L198
+PASS unknown vehicle refused
+[2027-01-01T15:44:29.717Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b91d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L198, evaluation error at L213:24 for 'update' @ L213, evaluation error at L248:26 for 'create' @ L248, false for 'create' @ L248
+PASS request as someone else refused
+PASS driver sees open requests
+PASS stranger can't see open requests
+PASS driver can't see phone before deal
+PASS driver offers
+[2027-01-01T15:44:29.806Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b920 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L269:34 for 'create' @ L269, evaluation error at L269:34 for 'update' @ L269, false for 'update' @ L269
+PASS fake name offer refused
+[2027-01-01T15:44:29.819Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b91c error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L269:34 for 'create' @ L269, evaluation error at L269:34 for 'update' @ L269, false for 'create' @ L269
+PASS wrong vehicle offer refused
+PASS customer reads offers
+[2027-01-01T15:44:29.864Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b921 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L213:24 for 'update' @ L213, false for 'update' @ L213
+PASS changed price refused
+PASS customer accepts
+PASS driver sees phone after deal
+PASS other driver can't
+PASS driver lists own jobs
+PASS driver cancels deal
+PASS on the way
+PASS done
+[2027-01-01T15:44:30.000Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b925 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L155:26 for 'create' @ L155, false for 'create' @ L163, evaluation error at L139:24 for 'update' @ L139, false for 'update' @ L139, false for 'create' @ L155, false for 'create' @ L163
+PASS stranger can't rate
+[2027-01-01T15:44:30.015Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b924 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L155, evaluation error at L163:34 for 'create' @ L163, evaluation error at L139:24 for 'update' @ L139, false for 'update' @ L139
+PASS driver can't rate himself
+[2027-01-01T15:44:30.027Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b922 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L155:26 for 'create' @ L155, false for 'create' @ L163, evaluation error at L139:24 for 'update' @ L139, false for 'update' @ L139
+PASS inflated sum refused
+[2027-01-01T15:44:30.040Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b926 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L155, false for 'create' @ L163
+PASS 6 stars refused
+[2027-01-01T15:44:30.056Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b927 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L155:26 for 'create' @ L155, false for 'create' @ L163, evaluation error at L139:24 for 'update' @ L139, false for 'create' @ L155, false for 'create' @ L163
+PASS rating without a finished trip refused
+PASS customer rates finished trip
+[2027-01-01T15:44:30.092Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b928 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L155:26 for 'create' @ L155, false for 'create' @ L163, evaluation error at L139:24 for 'update' @ L139, false for 'update' @ L139
+PASS second rating refused
+PASS mark as rated once
+[2027-01-01T15:44:30.114Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b929 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L213:24 for 'update' @ L213, false for 'update' @ L213
+PASS mark twice refused
+PASS driver can't read comments
+[2027-01-01T15:44:30.134Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b92a error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L139:24 for 'update' @ L139, false for 'update' @ L139
+PASS driver can't edit his rating
+PASS taxi registers himself
+PASS reset request
+[2027-01-01T15:44:30.214Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b92c error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L184, evaluation error at L190:32 for 'update' @ L190, false for 'create' @ L184
+PASS reset for another number refused
+[2027-01-01T15:44:30.226Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b92d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L190:32 for 'update' @ L190, false for 'update' @ L190
+PASS self-approved reset refused
+[2027-01-01T15:44:30.238Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b92e error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L179:29 for 'create' @ L179, evaluation error at L179:29 for 'update' @ L179, false for 'create' @ L179
+PASS user can't switch a login
+PASS account record
+[2027-01-01T15:44:30.255Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b92f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L170, false for 'update' @ L170
+PASS account record for another number refused
+PASS admin approves reset
+PASS login lookup before signing in
+PASS new account works as the driver
+[2027-01-01T15:44:30.309Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b931 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L139:24 for 'update' @ L139, Null value error. for 'update' @ L139
+PASS old account lost access
+PASS pharmacy delivery
+[2027-01-01T15:44:30.367Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b934 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L213:24 for 'update' @ L213, false for 'update' @ L213
+PASS stranger can't confirm arrival
+PASS customer confirms arrival
+PASS taxi sees taxi and tuktuk requests
+[2027-01-01T15:44:30.462Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b937 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L269:34 for 'create' @ L269, evaluation error at L269:34 for 'update' @ L269, false for 'create' @ L269
+PASS taxi on a tuktuk request refused
+[2027-01-01T15:44:30.481Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b938 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L269:34 for 'create' @ L269, evaluation error at L269:34 for 'update' @ L269, false for 'create' @ L269
+PASS taxi hiding as tuktuk refused
+PASS taxi offers on a taxi request
+[2027-01-01T15:44:30.502Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b939 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L269:34 for 'create' @ L269, evaluation error at L269:34 for 'update' @ L269, false for 'create' @ L269
+PASS taxi on a private car request refused
+[2027-01-01T15:44:30.512Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b930 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L269:34 for 'create' @ L269, evaluation error at L269:34 for 'update' @ L269, false for 'create' @ L269
+PASS tuktuk on a taxi request refused
+PASS customer accepts the taxi
+PASS busy taxi still offers on another request
+PASS account record with a name
+PASS admin lists accounts
+PASS driver can't list accounts
+PASS customer can't list accounts
+PASS not a manager yet
+[2027-01-01T15:44:30.629Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b93f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L29, false for 'update' @ L29
+PASS can't make himself manager
+PASS owner adds a manager
+PASS manager knows he is one
+PASS manager reads applications
+PASS manager lists users
+PASS manager updates a driver
+[2027-01-01T15:44:30.676Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b940 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L29, false for 'update' @ L29
+PASS manager can't add managers
+PASS manager can't list managers
+PASS user can't read a manager record
+PASS owner removes the manager
+PASS removed manager loses access
+PASS driver confirms receiving
+[2027-01-01T15:44:30.719Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b93b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L258, false for 'update' @ L258
+PASS confirming for another driver refused
+[2027-01-01T15:44:30.725Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b932 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L258:34 for 'create' @ L258, evaluation error at L258:34 for 'update' @ L258, false for 'create' @ L258
+PASS customer can't fake a receipt
+PASS customer sees receipts
+PASS stranger can't see receipts
+PASS driver saves phone token
+[2027-01-01T15:44:30.750Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b942 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L35, false for 'update' @ L35
+PASS token of another refused
+PASS customer can't read tokens
+PASS driver saves app version
+PASS customer can't read versions
+[2027-01-01T15:44:30.767Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b944 error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+PASS customer can't write the push mark
+PASS driver reads own link
+PASS driver without link reads empty
+PASS customer can't read a driver's link
+PASS customer can't list links
+[2027-01-01T15:44:30.818Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b943 error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+PASS driver can't write a link
+[2027-01-01T15:44:30.822Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b919 error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+PASS admin can't write a link
+PASS customer can't read sent messages
+PASS admin clears sent messages
+PASS admin lists links
+PASS driver removes own link
+PASS admin turns iPhone ring on
+PASS driver saves ring key
+PASS driver updates ring key
+[2027-01-01T15:44:30.862Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b947 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L91, false for 'update' @ L91
+PASS ring key as a link refused
+[2027-01-01T15:44:30.873Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b948 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L91, false for 'update' @ L91
+PASS extra field refused
+[2027-01-01T15:44:30.881Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b949 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L91, false for 'update' @ L91
+PASS ring key for another refused
+PASS customer can't read a ring key
+PASS customer can't list ring keys
+PASS admin lists ring keys
+PASS driver removes ring key
+PASS taxi can't see phone before chosen
+PASS tuktuk can't see phone before chosen
+PASS stopped taxi can't see phone
+PASS taxi can't see phone on older request
+PASS taxi can't see phone once taken by another
+PASS taxi can't see phone for other vehicles
+PASS stranger can't see phone
+PASS admin sees phone
+PASS customer sends to chosen
+[2027-01-01T15:44:31.056Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b954 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L198, evaluation error at L213:24 for 'update' @ L213, evaluation error at L248:26 for 'create' @ L248, false for 'create' @ L198
+PASS chosen list can't be empty
+[2027-01-01T15:44:31.068Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b955 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L198, evaluation error at L213:24 for 'update' @ L213, evaluation error at L248:26 for 'create' @ L248, false for 'create' @ L198
+PASS chosen list can't be huge
+[2027-01-01T15:44:31.080Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b956 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L198, evaluation error at L213:24 for 'update' @ L213, evaluation error at L248:26 for 'create' @ L248, false for 'create' @ L248, false for 'create' @ L198
+PASS open request can't carry chosen list
+[2027-01-01T15:44:31.090Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b957 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+Property targets is undefined on object. for 'create' @ L198, evaluation error at L213:24 for 'update' @ L213, Property targets is undefined on object. for 'create' @ L198
+PASS chosen without list refused
+PASS chosen driver lists it
+PASS other driver can't list it
+PASS other driver can't read it
+PASS chosen driver offers
+[2027-01-01T15:44:31.180Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b95c error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L269:34 for 'create' @ L269, evaluation error at L269:34 for 'update' @ L269, false for 'create' @ L269
+PASS other driver can't offer
+PASS taxi not chosen can't see phone
+[2027-01-01T15:44:31.207Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b95e error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L213:24 for 'update' @ L213, false for 'update' @ L213
+PASS stranger can't open it to all
+PASS customer opens it to all
+PASS then other driver offers
+[2027-01-01T15:44:31.240Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b95f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L213:24 for 'update' @ L213, false for 'update' @ L213
+PASS can't go back to chosen
+PASS customer agreed outside
+[2027-01-01T15:44:31.269Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b962 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L269:34 for 'create' @ L269, evaluation error at L269:34 for 'update' @ L269, false for 'update' @ L269
+PASS no offers after agreed
+PASS customer sends another
+PASS customer accepts chosen offer
+[2027-01-01T15:44:31.304Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b961 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L213:24 for 'update' @ L213, false for 'update' @ L213
+PASS no agreed after accepted
+PASS customer cancels chosen
+PASS driver asks for second vehicle
+[2027-01-01T15:44:31.387Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b967 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L126:32 for 'create' @ L126, evaluation error at L126:32 for 'update' @ L126, false for 'update' @ L126
+PASS can't ask for what he has
+[2027-01-01T15:44:31.400Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b968 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L126, false for 'update' @ L126
+PASS can't approve himself
+[2027-01-01T15:44:31.417Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b969 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L126:32 for 'create' @ L126, evaluation error at L126:32 for 'update' @ L126, false for 'update' @ L126
+PASS can't use another name
+[2027-01-01T15:44:31.434Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b96a error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L126:32 for 'create' @ L126, evaluation error at L126:32 for 'update' @ L126, false for 'create' @ L126
+PASS non driver can't ask
+PASS other can't read it
+[2027-01-01T15:44:31.468Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b96c error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L139:24 for 'update' @ L139, false for 'update' @ L139
+PASS driver can't add a car to himself
+[2027-01-01T15:44:31.489Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b96d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L269:34 for 'create' @ L269, evaluation error at L269:34 for 'update' @ L269, false for 'create' @ L269
+PASS offer on a car he lacks refused
+PASS admin lists cars
+PASS admin approves car
+PASS driver turns one off
+[2027-01-01T15:44:31.533Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b96f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L139:24 for 'update' @ L139, false for 'update' @ L139
+PASS bad list refused
+[2027-01-01T15:44:31.546Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b970 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L139:24 for 'update' @ L139, false for 'update' @ L139
+PASS on must be a list
+PASS offer with second car
+[2027-01-01T15:44:31.588Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b972 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L269:34 for 'create' @ L269, evaluation error at L269:34 for 'update' @ L269, false for 'update' @ L269
+PASS wrong photo refused
+[2027-01-01T15:44:31.600Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b973 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L269:34 for 'create' @ L269, evaluation error at L269:34 for 'update' @ L269, false for 'create' @ L269
+PASS wrong car for the request refused
+PASS offer with first car still works
+[2027-01-01T15:44:31.633Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b975 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L269:34 for 'create' @ L269, evaluation error at L269:34 for 'update' @ L269, false for 'create' @ L269
+PASS third kind refused
+PASS a price does not show the phone
+PASS driver without a price can't
+PASS old request stays hidden
+PASS old request phone hidden
+PASS withdrawn price loses phone
+PASS no phone after withdraw
+PASS no phone after cancel
+PASS admin reads offers
+PASS driver can't read others offers
+PASS customer asks for trike
+PASS customer asks for moto
+PASS customer asks for micro
+PASS bike for delivery
+[2027-01-01T15:44:31.831Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b964 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L198, evaluation error at L213:24 for 'update' @ L213, false for 'create' @ L198
+PASS bike for a ride refused
+[2027-01-01T15:44:31.842Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b980 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L198, evaluation error at L213:24 for 'update' @ L213, false for 'create' @ L198
+PASS unknown vehicle refused
+[2027-01-01T15:44:31.857Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b981 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L139:24 for 'update' @ L139, false for 'update' @ L139
+PASS driver can't change type himself
+[2027-01-01T15:44:31.872Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b982 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L139:24 for 'update' @ L139, false for 'update' @ L139
+PASS driver can't set his type directly
+PASS driver asks to change type
+[2027-01-01T15:44:31.900Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b984 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L126, false for 'update' @ L126
+PASS change without a photo refused
+[2027-01-01T15:44:31.916Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b985 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L126, false for 'update' @ L126
+PASS add without a photo refused
+[2027-01-01T15:44:31.932Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b986 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L126:32 for 'create' @ L126, evaluation error at L126:32 for 'update' @ L126, false for 'update' @ L126
+PASS change from a type he lacks refused
+[2027-01-01T15:44:31.942Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b987 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L126, false for 'update' @ L126
+PASS change to a private car refused
+PASS change to taxi can be asked
+[2027-01-01T15:44:31.967Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b989 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L126:32 for 'update' @ L126, false for 'update' @ L126
+PASS driver can't approve his change
+PASS admin approves the change
+[2027-01-01T15:44:31.982Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b98a error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L118:24 for 'create' @ L118, evaluation error at L119:24 for 'update' @ L119, false for 'create' @ L118
+PASS private car can't register
+[2027-01-01T15:44:31.997Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b98b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L118:24 for 'create' @ L118, evaluation error at L119:24 for 'update' @ L119, false for 'create' @ L118
+PASS no photo can't register
+PASS with a photo registers
+[2027-01-01T15:44:32.048Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b98d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L198, evaluation error at L213:24 for 'update' @ L213, false for 'create' @ L198
+PASS private car request refused
+PASS old driver goes unavailable
+PASS old driver offers on an old request
+PASS customer lists own
+PASS customer reports a lost thing
+[2027-01-01T15:44:32.190Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b993 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L46, false for 'update' @ L60
+PASS report as someone else refused
+[2027-01-01T15:44:32.198Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b994 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L46:24 for 'create' @ L46, false for 'update' @ L60, false for 'create' @ L46
+PASS report on a stranger's trip refused
+PASS suggestion without a trip
+[2027-01-01T15:44:32.209Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b995 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L46, false for 'update' @ L60
+PASS bad phone refused
+[2027-01-01T15:44:32.214Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b996 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L46, false for 'update' @ L60
+PASS empty text refused
+[2027-01-01T15:44:32.228Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b997 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L46, false for 'update' @ L60
+PASS huge report photo refused
+[2027-01-01T15:44:32.235Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b998 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L46, false for 'update' @ L60
+PASS can't create it closed
+[2027-01-01T15:44:32.242Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b999 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L46, false for 'update' @ L60
+PASS can't add extra fields
+[2027-01-01T15:44:32.249Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b99a error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L46:24 for 'create' @ L46, false for 'update' @ L60, false for 'create' @ L46
+PASS customer can't use driver type
+PASS driver reports a customer
+[2027-01-01T15:44:32.282Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b99c error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L46:24 for 'create' @ L46, evaluation error at L60:24 for 'update' @ L60, false for 'create' @ L46
+PASS other driver can't use that trip
+[2027-01-01T15:44:32.289Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b992 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L66:24 for 'create' @ L66, false for 'update' @ L75, Service call error. Function: [getAfter], Argument: [path_value {
+  segments {
+    simple: "databases"
+  }
+  segments {
+    simple: "(default)"
+  }
+  segments {
+    simple: "documents"
+  }
+  segments {
+    simple: "reports"
+  }
+  segments {
+    simple: "zz"
+  }
+}
+]. for 'create' @ L66
+PASS lost notice needs a report
+[2027-01-01T15:44:32.296Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b99d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L46:24 for 'create' @ L46, false for 'update' @ L60, evaluation error at L66:24 for 'create' @ L66, false for 'update' @ L75, false for 'create' @ L46, false for 'create' @ L66
+PASS lost notice to another driver refused
+[2027-01-01T15:44:32.305Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b99e error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L46:24 for 'create' @ L46, false for 'update' @ L60, evaluation error at L66:24 for 'create' @ L66, false for 'update' @ L75, false for 'create' @ L46, false for 'create' @ L66
+PASS lost notice with another text refused
+[2027-01-01T15:44:32.312Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b99f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L46:24 for 'create' @ L46, false for 'update' @ L60, evaluation error at L66:24 for 'create' @ L66, false for 'update' @ L75, false for 'create' @ L46, false for 'create' @ L66
+PASS lost notice to stopped driver refused
+[2027-01-01T15:44:32.319Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b9a0 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L46:24 for 'create' @ L46, false for 'update' @ L60, evaluation error at L66:24 for 'create' @ L66, false for 'update' @ L75, false for 'create' @ L46, false for 'create' @ L66
+PASS lost notice from a complaint refused
+PASS customer lists own reports
+PASS customer lists own lost
+PASS customer can't list all reports
+PASS customer can't read another's
+PASS driver can't read the report
+PASS driver sees lost notice
+PASS other driver can't see it
+[2027-01-01T15:44:32.363Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b9a5 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L75:24 for 'update' @ L75, false for 'update' @ L75
+PASS other driver can't answer
+[2027-01-01T15:44:32.368Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b9a6 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L75:24 for 'update' @ L75, false for 'update' @ L75
+PASS customer can't answer
+[2027-01-01T15:44:32.373Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b99b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L75:24 for 'update' @ L75, false for 'update' @ L75
+PASS driver can't edit the text
+PASS driver answers
+PASS owner lists all reports
+PASS owner lists new
+PASS ordinary manager can't list reports
+PASS ordinary manager can't read lost
+PASS chosen manager lists reports
+[2027-01-01T15:44:32.422Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b9aa error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'update' @ L29
+PASS manager can't choose himself
+PASS owner replies and closes
+[2027-01-01T15:44:32.429Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b946 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L60:24 for 'update' @ L60, false for 'update' @ L60
+PASS even owner can't rewrite the report
+[2027-01-01T15:44:32.433Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b9ab error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'update' @ L60
+PASS customer can't reply as admin
+PASS owner gets alerts
+PASS chosen manager gets alerts
+[2027-01-01T15:44:32.448Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b9ae error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L82:32 for 'create' @ L82, evaluation error at L82:32 for 'update' @ L82, false for 'create' @ L82
+PASS ordinary manager can't get alerts
+[2027-01-01T15:44:32.452Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b9af error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L82, false for 'update' @ L82
+PASS customer can't get alerts
+PASS owner deletes
+[2027-01-01T15:44:32.458Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b9b0 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'delete' @ L61
+PASS customer can't delete
+[2027-01-01T15:44:32.462Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x32e2b9b1 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L23, false for 'update' @ L23
+PASS only admin edits config
+237 passed
+[32m[1m✔ [22m[39m Script exited successfully (code 0)
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  firestore:[22m[39m Stopping Firestore Emulator
+[36m[1mi  auth:[22m[39m Stopping Authentication Emulator
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator
